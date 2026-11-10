@@ -24,7 +24,9 @@ dist-ssr
 *.sw?
 
 # Secret
-node_modules
+node_modules/
+*/node_modules/
 .env
-dist
+.env.local
+dist/
 .DS_Store
