@@ -9,6 +9,7 @@ import apartmentRoutes from './routes/apartmentRoutes.js';
 import choreRoutes from './routes/choreRoutes.js';
 import supplyRoutes from './routes/supplyRoutes.js';
 import noteRoutes from './routes/noteRoutes.js';
+import authRoutes from './routes/authRoutes.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -26,12 +27,12 @@ app.use(
   })
 );
 app.use(express.json());
-
 // API Routes
 app.get('/api/health', (req, res) => {
   res.status(200).json({ status: 'ok', timestamp: new Date().toISOString() });
 });
 
+app.use('/api/auth', authRoutes);
 app.use('/api/apartments', apartmentRoutes);
 app.use('/api/chores', choreRoutes);
 app.use('/api/supplies', supplyRoutes);
