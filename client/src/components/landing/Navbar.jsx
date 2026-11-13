@@ -15,7 +15,7 @@ export function Navbar() {
 
     return (
         <header className="sticky top-0 z-50 border-b border-white/5 bg-navy-900/70 backdrop-blur-xl">
-            <nav className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
+            <nav className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6 md: grid md:grid-cols-[1fr_auto_1fr]">
                 <a href="#home" className="flex items-center">
                     <img src={logo} alt="Turno Logo" className="h-8 w-auto"/>
                 </a>
@@ -30,7 +30,7 @@ export function Navbar() {
                     ))}
                 </ul>
 
-                <div className="hidden items-center gap-2 md:flex">
+                <div className="hidden items-center justify-end gap-2 md:flex">
                     <Button variant="ghost" size="sm">Sign In</Button>
                     <Button variant="light" size="sm">Get Started</Button>
                 </div>
