@@ -1,5 +1,5 @@
 import { Droplets, Package } from 'lucide-react';
-import { cn } from '../..utils/cn';
+import { cn } from '../../utils/cn';
 
 const ITEMS = [
     { name: 'Toilet Paper', icon: Package, status: 'In Stock', tone: 'green' },

@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { Menu, X} from 'lucide-react';
-import logo from '../..assets/logo.png';
+import logo from '../../assets/logo.png';
 import { Button } from '../ui/Button';
-import { cn } from '../..utils/cn';
+import { cn } from '../../utils/cn';
 
 const NAV_LINKS = [
     { label: 'Home', href: '#home' },
@@ -16,9 +16,8 @@ export function Navbar() {
     return (
         <header className="sticky top-0 z-50 border-b border-white/5 bg-navy-900/70 backdrop-blur-xl">
             <nav className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
-                <a href="#home" className="flex items-center gap-2.5">
-                    <img src ={logo} alt="Turno Logo" className="h-8 w-8"/>
-                    <span className="text-xl font-bold tracking-tight text-white">Turno</span>
+                <a href="#home" className="flex items-center">
+                    <img src={logo} alt="Turno Logo" className="h-8 w-auto"/>
                 </a>
 
                 <ul className="hidden items-center gap-8 md:flex">

@@ -1,4 +1,4 @@
-import { cn } from '../..utils/cn';
+import { cn } from '../../utils/cn';
 
 const VARIANTS = {
   primary: 'bg-brand-pink text-white shadow-lg shadow-brand-pink/30 hover:bg-brand-pink/90',
