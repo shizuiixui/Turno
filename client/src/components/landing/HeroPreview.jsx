@@ -12,7 +12,7 @@ export function HeroPreview() {
             />
 
             <div className='rounded-3xl border border-white/10 bg-white p-4 text-left shadow-2xl shadow-black/40 sm:p-6'>
-            <div className='flex items-center justify-between border-b border-slate-199 pb-4'>
+            <div className='flex items-center justify-between border-b border-slate-100 pb-4'>
                 <div className='flex items-center gap-2'>
                     <div className='flex h-8 w-8 items-center justify-center rounded-lg bg-navy-900'>
                         <House className='h-4 w-4 text-white'/>
@@ -33,8 +33,8 @@ export function HeroPreview() {
             </div>
             </div>
 
-            <FloatingToast icon={RefreshCw} className='-left-20 top-1/3 animate-float'>Rotated to Cindy for next week</FloatingToast>
-            <FloatingToast icon={PartyPopper} className='-right-16 bottom-14 animate-float-delayed'>Kitchen restocked!</FloatingToast>
+            <FloatingToast icon={RefreshCw} className='right-full top-28 mr-6 animate-float'>Rotated to Cindy for next week</FloatingToast>
+            <FloatingToast icon={PartyPopper} className='bottom-20 left-full ml-6 animate-float-delayed'>Kitchen restocked!</FloatingToast>
         </div>
     )
 }
