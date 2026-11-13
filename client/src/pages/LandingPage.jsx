@@ -3,7 +3,7 @@ import { HeroSection } from '../components/landing/HeroSection';
 
 export function LandingPage() {
     return (
-        <div className='min-h-screen bg-navy-900 font-sans text-white antaliased'>
+        <div className='min-h-screen bg-navy-900 font-sans text-white antialiased'>
             <Navbar />
             <main>
                 <HeroSection />
