@@ -3,6 +3,7 @@ import { Avatar } from '../ui/Avatar';
 import { FloatingToast } from './FloatingToast';
 import { PreviewChoreCard } from './PreviewChoreCard';
 import { PreviewRestockCard } from './PreviewRestockCard';
+import { StickyNote } from '../ui/StickyNote';
 
 export function HeroPreview() {
     return (
@@ -31,6 +32,15 @@ export function HeroPreview() {
                 <PreviewChoreCard />
                 <PreviewRestockCard />
             </div>
+            </div>
+
+            {/* Tactile Pinned Fridge Sticky Note */}
+            <div className="absolute -bottom-8 -right-2 sm:-right-6 z-20 hidden sm:block">
+                <StickyNote
+                    content="Leftover pizza in fridge, help yourself!"
+                    author="Cindy"
+                    color="yellow"
+                />
             </div>
 
             <FloatingToast icon={RefreshCw} className='right-full top-28 mr-6 animate-float'>Rotated to Cindy for next week</FloatingToast>
