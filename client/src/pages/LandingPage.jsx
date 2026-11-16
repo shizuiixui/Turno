@@ -4,6 +4,7 @@ import { FeaturesSection } from '../components/landing/FeaturesSections';
 import { HowItWorksSection } from '../components/landing/HowItWorks';
 import { CTASection } from '../components/landing/CTAsection';
 import { Footer } from '../components/landing/Footer';
+import { ScrollToTop } from '../components/ui/ScrollToTop';
 
 export function LandingPage() {
     return (
@@ -16,6 +17,7 @@ export function LandingPage() {
                 <CTASection />
             </main>
             <Footer />
+            <ScrollToTop />
         </div>
     );
 }
