@@ -1,9 +1,9 @@
 import { useEffect } from "react";
 import { X } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
-import { LoginForm } from '../LoginForm';
-import { RegisterForm } from '../RegisterForm';
-import { VerifyOtp } from '../VerifyOtp';
+import { LoginForm } from './LoginForm';
+import { RegisterForm } from './RegisterForm';
+import { VerifyOtpForm } from './VerifyOtp';
 
 export function AuthModal() {
     const { isAuthModalOpen, closeAuthModal, authModalMode } = useAuth();
@@ -40,7 +40,7 @@ export function AuthModal() {
 
             {authModalMode === 'login' && <LoginForm />}
             {authModalMode === 'register' && <RegisterForm />}
-            {authModalMode === 'verify-otp' && <VerifyOtp />}
+            {authModalMode === 'verify-otp' && <VerifyOtpForm />}
             </div>
         </div>
     )
