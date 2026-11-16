@@ -4,7 +4,7 @@ import { HeroPreview } from './HeroPreview';
 
 export function HeroSection() {
   return (
-    <section id="home" className="relative isolate overflow-hidden px-6 pb-24 pt-16 sm:pt-24">
+    <section id="home" className="relative isolate overflow-hidden px-6 pb-24 pt-16 sm:pt-24 scroll-mt-20">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
         <div className="absolute left-1/2 top-0 h-[520px] w-[900px] -translate-x-1/2 rounded-full bg-brand-blue/10 blur-[120px]" />
         <div className="absolute left-1/2 top-40 h-[300px] w-[500px] -translate-x-1/2 rounded-full bg-brand-pink/10 blur-[100px]" />

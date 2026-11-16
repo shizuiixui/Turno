@@ -24,7 +24,7 @@ const USE_CASES = [
 
 export function HowItWorksSection() {
   return (
-    <section id="how-it-works" className="relative bg-navy-900 px-6 py-24 text-white sm:py-32">
+    <section id="how-it-works" className="relative bg-navy-900 px-6 py-24 text-white sm:py-32 scroll-mt-16">
       <div className="mx-auto max-w-6xl">
         <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-8">
           

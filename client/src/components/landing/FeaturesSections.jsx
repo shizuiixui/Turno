@@ -23,7 +23,7 @@ const FEATURES = [
 
 export function FeaturesSection() {
   return (
-    <section id="features" className="bg-white px-6 py-24 sm:py-32">
+    <section id="features" className="bg-white px-6 py-24 sm:py-32 scroll-mt-16">
       <div className="mx-auto max-w-6xl">
         {/* Section Heading */}
         <div className="text-center">

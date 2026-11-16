@@ -1,3 +1,49 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+/* ==========================================================================
+   Custom Turno Scrollbar
+   High contrast, tactile physical rail:
+   - Track: Recessed deep tone (#070B19) with a 1px structural rail boundary
+   - Thumb: High-contrast steel pill (#4F6392) that pops against the navy canvas
+   ========================================================================== */
+
+/* WebKit / Chromium Browsers */
+::-webkit-scrollbar {
+  width: 11px;
+  height: 11px;
+}
+
+::-webkit-scrollbar-track {
+  background: #070B19;
+  border-left: 1px solid #1A2544;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #4F6392;
+  border-radius: 9999px;
+  border: 2px solid #070B19;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #7D93C7;
+}
+
+::-webkit-scrollbar-thumb:active {
+  background: #B5C7EF;
+}
+
+/* Firefox Fallback */
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: #4F6392 #070B19;
+  }
+}
