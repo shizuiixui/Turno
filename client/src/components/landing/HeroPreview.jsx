@@ -17,9 +17,9 @@ export function HeroPreview() {
                     <div className='flex h-8 w-8 items-center justify-center rounded-lg bg-navy-900'>
                         <House className='h-4 w-4 text-white'/>
                     </div>
-                    <span className='font-semibold text-navy-900'>Apt 123</span>
+                    <span className='font-mono font-bold tracking-tight text-navy-900'>Apt 123</span>
                     <span className='h-2 w-2 rounded-full bg-brand-green' />
-                    <span className='hidden text-xs text-slate-400 sm:inline'>2 roommates</span>
+                    <span className='hidden text-xs text-slate-400 sm:inline tabular-nums'>2 roommates</span>
                 </div>
             <div className="flex -space-x-2">
             <Avatar name="Angel" color="#FF3366" />

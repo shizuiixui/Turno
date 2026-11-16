@@ -13,15 +13,11 @@ export function HeroSection() {
 
       <div className="mx-auto max-w-4xl text-center">
         <span className="inline-flex animate-fade-up items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-1.5 text-xs font-medium text-white/80 backdrop-blur">
-          <Sparkles className="h-3.5 w-3.5 text-brand-blue" />
           Shared living, finally in sync
         </span>
 
         <h1 className="mt-6 animate-fade-up text-4xl font-bold leading-tight tracking-tight text-white [animation-delay:100ms] sm:text-5xl lg:text-6xl">
-          Apartment living,{' '}
-          <span className="bg-gradient-to-r from-brand-pink to-brand-blue bg-clip-text text-transparent">
-            without the chore drama
-          </span>
+          Apartment living, without the chore drama
         </h1>
 
         <p className="mx-auto mt-6 max-w-xl animate-fade-up text-base text-white/60 [animation-delay:200ms] sm:text-lg">

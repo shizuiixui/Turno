@@ -10,7 +10,7 @@ export function PreviewChoreCard() {
         </div>
         <div>
           <p className="font-semibold text-navy-900">Take out Trash</p>
-          <p className="text-xs text-slate-500">Every 3 days</p>
+          <p className="text-xs text-slate-500 tabular-nums">Every 3 days</p>
         </div>
       </div>
       <div className="mt-4 flex flex-wrap items-center gap-2">
@@ -18,7 +18,7 @@ export function PreviewChoreCard() {
           <Avatar name="Angel" color="#FF3366" size="sm" className="ring-0" />
           Angel&apos;s turn
         </span>
-        <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600">Due today</span>
+        <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600 tabular-nums">Due today</span>
       </div>
       <div className="mt-auto pt-5">
         <div className="flex h-10 items-center justify-center gap-2 rounded-xl bg-brand-blue text-sm font-semibold text-white">
