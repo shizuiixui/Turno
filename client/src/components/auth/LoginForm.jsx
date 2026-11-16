@@ -39,7 +39,7 @@ export function LoginForm() {
       <div className="mb-6">
         <h3 className="text-2xl font-bold tracking-tight text-white">Welcome back</h3>
         <p className="mt-1 text-sm text-white/60">
-          Sign in to manage your apartment chores & restocks.
+          Log in to manage your apartment chores & restocks.
         </p>
       </div>
 
@@ -89,7 +89,7 @@ export function LoginForm() {
           </div>
         </div>
 
-        <Button type="submit" disabled={isSubmitting} className="w-full mt-2" size="md">
+        <Button type="submit" disabled={isSubmitting} className="w-full !mt-6" size="md">
           {isSubmitting ? (
             <>
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -97,7 +97,7 @@ export function LoginForm() {
             </>
           ) : (
             <>
-              Sign In
+              Log In 
               <ArrowRight className="h-4 w-4" />
             </>
           )}
@@ -111,7 +111,7 @@ export function LoginForm() {
           onClick={() => setAuthModalMode('register')}
           className="font-semibold text-brand-pink hover:underline"
         >
-          Create one now
+          Create an account
         </button>
       </div>
     </div>

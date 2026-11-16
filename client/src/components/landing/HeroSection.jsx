@@ -1,10 +1,14 @@
-import { ArrowRight, Sparkles } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { Button } from '../ui/Button';
 import { HeroPreview } from './HeroPreview';
+import { useAuth } from '../../context/AuthContext';
 
 export function HeroSection() {
+  const { openAuthModal } = useAuth();
+
   return (
     <section id="home" className="relative isolate overflow-hidden px-6 pb-24 pt-16 sm:pt-24 scroll-mt-20">
+      {/* Background gradients */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
         <div className="absolute left-1/2 top-0 h-[520px] w-[900px] -translate-x-1/2 rounded-full bg-brand-blue/10 blur-[120px]" />
         <div className="absolute left-1/2 top-40 h-[300px] w-[500px] -translate-x-1/2 rounded-full bg-brand-pink/10 blur-[100px]" />
@@ -26,7 +30,11 @@ export function HeroSection() {
         </p>
 
         <div className="mt-10 flex animate-fade-up flex-col items-center gap-4 [animation-delay:300ms]">
-          <Button size="lg" className="group w-full sm:w-auto sm:px-10">
+          <Button
+            size="lg"
+            onClick={() => openAuthModal('register')}
+            className="group w-full sm:w-auto sm:px-10"
+          >
             Join for Free
             <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
           </Button>

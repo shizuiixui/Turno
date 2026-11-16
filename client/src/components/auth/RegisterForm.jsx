@@ -87,7 +87,7 @@ export function RegisterForm() {
           </div>
         </div>
 
-        <Button type="submit" disabled={isSubmitting} className="w-full mt-2" size="md">
+        <Button type="submit" disabled={isSubmitting} className="w-full !mt-6" size="md">
           {isSubmitting ? (
             <>
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -95,7 +95,7 @@ export function RegisterForm() {
             </>
           ) : (
             <>
-              Continue with Email
+              Sign Up
               <ArrowRight className="h-4 w-4" />
             </>
           )}
@@ -109,7 +109,7 @@ export function RegisterForm() {
           onClick={() => setAuthModalMode('login')}
           className="font-semibold text-brand-pink hover:underline"
         >
-          Sign in
+          Log In
         </button>
       </div>
     </div>
