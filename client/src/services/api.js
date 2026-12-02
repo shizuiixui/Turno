@@ -51,3 +51,93 @@ export const authAPI = {
             body: JSON.stringify(payload),
         }),
 };
+
+export const apartmentAPI = {
+    create: (payload) =>
+        request('/apartments', {
+            method: 'POST',
+            body: JSON.stringify(payload),
+        }),
+
+        join: (payload) =>
+            request('/apartments/join', {
+                method: 'POST',
+                body: JSON.stringify(payload),
+            }),
+
+            getById: (id) => request(`/apartments/${id}`),
+};
+
+export const choreAPI = {
+    getAll: (apartmentID) => request (`/chores? apartmentId = ${apartmentId}`),
+
+    create: (payload) =>
+        request('/chores', {
+            method: 'POST',
+            body: JSON.stringify(payload),
+        }),
+
+        update: (id, payload) =>
+            request(`/chores/${id}`, {
+                method: 'PUT',
+                body: JSON.stringify(payload),
+            }),
+
+        complete: (id) =>
+            request(`/chores/${id}/complete`, {
+                method: 'POST',
+            }),
+        
+        remove: (id) =>
+            request(`/chores/${id}`, {
+                method: 'DELETE',
+            }),
+};
+
+export const supplyAPI = {
+    getAll: (apartmentId) => request (`/supplies? apartmentid=${apartmentId}`),
+
+    create: (payload) =>
+        request(`/supplies`, {
+            method: 'POST',
+            body: JSON.stringify(payload),
+        }),
+    
+    update: (id, payload) =>
+        request (`/supplies/${id}`, {
+            method: 'PUT',
+            body: JSON.stringify(payload),
+        }),
+    
+    restock: (id, payload = {}) =>
+        request(`/supplies/${id}/restock`, {
+            method: 'PATCH',
+            body: JSOn.stringify(payload),
+        }),
+    
+    remove: (id) =>
+        request(`/supplies/${id}`, {
+            method: 'DELETE',
+        }),
+};
+
+export const noteAPI = {
+    getAll: (apartmentId) => request(`/notes? apartmentId=${apartmentId}`),
+
+    create: (payload) =>
+        request(`/notes`, {
+            method: 'POST',
+            body: JSON.stringify(payload),
+        }),
+    
+    update: (id, payload) =>
+        request(`/notes/${id}`, {
+            method: 'PUT',
+            body: JSON.stringify(payload),
+        }),
+    
+    remove: (id) =>
+        request(`/notes/${id}`, {
+            method: 'DELETE',
+        }),
+};
