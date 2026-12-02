@@ -6,18 +6,21 @@ async function request(endpoint, options = {}) {
     const headers = {
         'Content-Type': 'application/json',
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        ...options.headers,
     };
 
-    const response = await fetch (`${API_BASE}${endpoint}`, {
+    const response = await fetch(`${API_BASE}${endpoint}`, {
         ...options,
-        headers
+        headers,
     });
 
-    if (!response.ok) {
     const data = await response.json().catch(() => ({}));
-    error.status = response.status;
-    error.data = data;
-    throw error;
+
+    if (!response.ok) {
+        const error = new Error(data.message || 'Something went wrong');
+        error.status = response.status;
+        error.data = data;
+        throw error;
     }
 
     return data;
@@ -47,4 +50,4 @@ export const authAPI = {
             method: 'POST',
             body: JSON.stringify(payload),
         }),
-}
+};
