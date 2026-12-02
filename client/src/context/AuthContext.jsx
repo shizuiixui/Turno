@@ -85,6 +85,14 @@ export function AuthProvider({ children }) {
         localStorage.removeItem('turno_user');
     };
 
+    const updateUser = (updateFields) => {
+        setUser((prev) => {
+            const next = { ...prev, ...updateFields };
+            localStorage.setItem('turno_user', JSON.stringify(next));
+            return next;
+        });
+    };
+
     const value = {
         user,
         token,
