@@ -21,6 +21,11 @@ export function isPasswordValid(password = '') {
   return hasMinLength && hasUppercase && hasNumber && hasSpecial;
 }
 
+// Confirm Password Validator
+export function doPasswordsMatch(password = '', confirmPassword = '' ) {
+  return confirmPassword.length > 0 && password === confirmPassword;
+}
+
 // UI Checklist Component
 export function PasswordValidation({ password = '' }) {
   if (!password) return null;

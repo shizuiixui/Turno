@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Mail, Lock, User as UserIcon, ArrowRight, Loader2, Eye, EyeOff } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { Button } from '../ui/Button';
-import { isNameValid, isEmailValid, PasswordValidation, isPasswordValid } from './Validatons';
+import { isNameValid, isEmailValid, PasswordValidation, isPasswordValid, doPasswordsMatch } from './Validatons';
 
 export function RegisterForm() {
   const { register, setAuthModalMode } = useAuth();
@@ -13,8 +13,10 @@ export function RegisterForm() {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
-
-  const isValid = isNameValid(name) && isEmailValid(email) && isPasswordValid(password);
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const passwordsMatch = doPasswordsMatch(password, confirmPassword);
+  const isValid = isNameValid(name) && isEmailValid(email) && isPasswordValid(password) && passwordsMatch;
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -110,6 +112,35 @@ export function RegisterForm() {
           {/* Password Validation component */}
           <PasswordValidation password={password} />
         </div>
+
+             <div>
+       <label className="block text-xs font-medium text-white/70 mb-1.5">Confirm Password</label>
+       <div className="relative">
+         <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-white/40" />
+         <input
+           type={showConfirmPassword ? 'text' : 'password'}
+           required
+           value={confirmPassword}
+           onChange={(e) => setConfirmPassword(e.target.value)}
+           placeholder="Re-enter your password"
+           className="w-full rounded-xl border border-white/10 bg-navy-900/60 py-2.5 pl-10 pr-10 text-sm text-white placeholder-white/30 focus:border-brand-pink focus:outline-none focus:ring-1 focus:ring-brand-pink"
+         />
+         <button
+           type="button"
+           onClick={() => setShowConfirmPassword((prev) => !prev)}
+           className="absolute right-3.5 top-1/2 -translate-y-1/2 text-white/40 hover:text-white transition-colors"
+           aria-label="Toggle confirm password visibility"
+         >
+           {showConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+         </button>
+       </div>
+
+       {confirmPassword.length > 0 && !passwordsMatch && (
+         <p className="mt-1.5 text-[11px] text-brand-pink">
+           Passwords do not match.
+         </p>
+       )}
+     </div>
 
         <Button
           type="submit"

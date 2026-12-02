@@ -21,12 +21,6 @@ const userSchema = new mongoose.Schema(
             type: Boolean,
             default: false,
         },
-        otp: {
-            type: String
-        },
-        otpExpires: {
-            type: Date
-        },
         apartmentId: {
             type: mongoose.Schema.Types.ObjectId, ref: 'Apartment', default: null
         },
