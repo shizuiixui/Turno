@@ -110,6 +110,7 @@ export function AuthProvider({ children }) {
         verifyOTP,
         resendOTP,
         logout,
+        updateUser,
     };
 
     return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

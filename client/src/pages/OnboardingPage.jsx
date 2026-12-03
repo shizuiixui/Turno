@@ -171,7 +171,7 @@ export function OnboardingPage() {
                   </>
                 ) : (
                   <>
-                    Create & Open Dashboard
+                    Create Apartment Code
                     <ArrowRight className="h-4 w-4" />
                   </>
                 )}
