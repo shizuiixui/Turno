@@ -69,7 +69,7 @@ export const apartmentAPI = {
 };
 
 export const choreAPI = {
-    getAll: (apartmentID) => request (`/chores? apartmentId = ${apartmentId}`),
+    getAll: (apartmentId) => request(`/chores?apartmentId=${apartmentId}`),
 
     create: (payload) =>
         request('/chores', {
@@ -77,44 +77,45 @@ export const choreAPI = {
             body: JSON.stringify(payload),
         }),
 
-        update: (id, payload) =>
-            request(`/chores/${id}`, {
-                method: 'PUT',
-                body: JSON.stringify(payload),
-            }),
-
-        complete: (id) =>
-            request(`/chores/${id}/complete`, {
-                method: 'POST',
-            }),
-        
-        remove: (id) =>
-            request(`/chores/${id}`, {
-                method: 'DELETE',
-            }),
-};
-
-export const supplyAPI = {
-    getAll: (apartmentId) => request (`/supplies? apartmentid=${apartmentId}`),
-
-    create: (payload) =>
-        request(`/supplies`, {
-            method: 'POST',
-            body: JSON.stringify(payload),
-        }),
-    
     update: (id, payload) =>
-        request (`/supplies/${id}`, {
+        request(`/chores/${id}`, {
             method: 'PUT',
             body: JSON.stringify(payload),
         }),
-    
+
+    complete: (id, payload = {}) =>
+        request(`/chores/${id}/complete`, {
+            method: 'POST',
+            body: JSON.stringify(payload),
+        }),
+
+    remove: (id) =>
+        request(`/chores/${id}`, {
+            method: 'DELETE',
+        }),
+};
+
+export const supplyAPI = {
+    getAll: (apartmentId) => request(`/supplies?apartmentId=${apartmentId}`),
+
+    create: (payload) =>
+        request('/supplies', {
+            method: 'POST',
+            body: JSON.stringify(payload),
+        }),
+
+    update: (id, payload) =>
+        request(`/supplies/${id}`, {
+            method: 'PUT',
+            body: JSON.stringify(payload),
+        }),
+
     restock: (id, payload = {}) =>
         request(`/supplies/${id}/restock`, {
             method: 'PATCH',
-            body: JSOn.stringify(payload),
+            body: JSON.stringify(payload),
         }),
-    
+
     remove: (id) =>
         request(`/supplies/${id}`, {
             method: 'DELETE',
@@ -122,7 +123,7 @@ export const supplyAPI = {
 };
 
 export const noteAPI = {
-    getAll: (apartmentId) => request(`/notes? apartmentId=${apartmentId}`),
+    getAll: (apartmentId) => request(`/notes?apartmentId=${apartmentId}`),
 
     create: (payload) =>
         request(`/notes`, {

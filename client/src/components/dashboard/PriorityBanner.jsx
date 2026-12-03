@@ -11,7 +11,7 @@ export function PriorityBanner({ chore, members = [], onComplete, isCompleting }
           <div>
             <h2 className="text-2xl font-bold text-white">All caught up!</h2>
             <p className="mt-1 text-sm text-white/60">
-              No urgent chores right now. Click &ldquo;+ New Task&rdquo; to add one.
+              No urgent chores right now. Click &ldquo;New Task&rdquo; to add one.
             </p>
           </div>
           <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-brand-green/15 px-3.5 py-1.5 text-xs font-semibold text-brand-green">
