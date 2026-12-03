@@ -23,7 +23,7 @@ export function PriorityBanner({ chore, members = [], onComplete, isCompleting }
     );
   }
 
-  const assignedName = chore.assignedTo || 'Unassigned';
+  const assignedName = chore.currentAssignee || 'Unassigned';
   const member = members.find(
     (m) => m.name?.toLowerCase() === assignedName.toLowerCase()
   );
