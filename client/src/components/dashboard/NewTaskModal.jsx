@@ -96,18 +96,23 @@ export function NewTaskModal({ onClose, members = [], onCreate }) {
         aria-hidden="true"
       />
 
-      {/* Modal Card */}
-      <div className="relative w-full max-w-md rounded-2xl border border-white/10 bg-navy-800 p-6 shadow-2xl shadow-black/60 sm:p-7">
+            {/* Modal Card */}
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="new-task-title"
+        className="relative max-h-[90vh] w-full max-w-md overflow-y-auto overscroll-contain rounded-2xl border border-white/10 bg-navy-800 p-6 shadow-2xl shadow-black/60 sm:p-7"
+      >
         <button
           type="button"
           onClick={onClose}
-          className="absolute right-4 top-4 rounded-lg p-1.5 text-white/50 transition-colors hover:bg-white/5 hover:text-white"
+          className="absolute right-4 top-4 rounded-lg p-1.5 text-white/50 transition-colors hover:bg-white/5 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-pink"
           aria-label="Close modal"
         >
-          <X className="h-5 w-5" />
+          <X className="h-5 w-5" aria-hidden="true" />
         </button>
 
-        <h2 className="text-xl font-bold text-white">New Recurring Task</h2>
+        <h2 id="new-task-title" className="text-xl font-bold text-white">New Recurring Task</h2>
         <p className="mt-1 text-xs text-white/55">
           Add a chore and Turno will auto-rotate turns when it&apos;s marked done.
         </p>
@@ -165,7 +170,7 @@ export function NewTaskModal({ onClose, members = [], onCreate }) {
                 type="date"
                 value={dueDate}
                 onChange={(e) => setDueDate(e.target.value)}
-                className="w-full rounded-xl border border-white/10 bg-navy-900/70 px-3 py-2.5 text-sm text-white focus:border-brand-pink focus:outline-none"
+                className="w-full rounded-xl border border-white/10 bg-navy-900/70 px-3 py-2.5 text-sm text-white [color-scheme:dark] focus-visible:border-brand-pink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-pink/30"
               />
             </div>
           </div>

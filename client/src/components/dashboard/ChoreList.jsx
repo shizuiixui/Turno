@@ -50,6 +50,9 @@ export function ChoresList({ chores = [], members = [], onComplete, onDelete, co
     }
     return chore.currentAssignee?.toLowerCase() === filter.toLowerCase();
   });
+  const memberMap = new Map(
+    members.map((m) => [m.name?.toLowerCase(), m])
+  );
 
   return (
     <section>
@@ -103,10 +106,8 @@ export function ChoresList({ chores = [], members = [], onComplete, onDelete, co
         <div className="space-y-3.5">
           {filteredChores.map((chore) => {
             const assignee = chore.currentAssignee || 'Unassigned';
+            const member = memberMap.get(assignee.toLowerCase());
             const isMine = assignee.toLowerCase() === myName.toLowerCase();
-            const member = members.find(
-              (m) => m.name?.toLowerCase() === assignee.toLowerCase()
-            );
             const isCompleting = completingId === chore._id;
 
             return (
@@ -120,8 +121,9 @@ export function ChoresList({ chores = [], members = [], onComplete, onDelete, co
                     type="button"
                     disabled={isCompleting}
                     onClick={() => onComplete(chore._id)}
+                    aria-label={`Mark${chore.title} as done`}
                     title="Mark done & pass the baton"
-                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#D9D9D9] text-transparent transition-all hover:bg-brand-green hover:text-white active:scale-95 disabled:opacity-60"
+                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#D9D9D9] text-transparent transition-[background-color,color,transform] hover:bg-brand-green hover:text-white focus-visible:bg-brand-green focus-visible:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green/50 active:scale-95 disabled:opacity-60"
                   >
                     {isCompleting ? (
                       <Loader2 className="h-4 w-4 animate-spin text-navy-900" />
@@ -163,8 +165,9 @@ export function ChoresList({ chores = [], members = [], onComplete, onDelete, co
                   <button
                     type="button"
                     onClick={() => onDelete(chore._id)}
+                    aria-label={`Delete${chore.title}`}
                     title="Delete chore"
-                    className="rounded-lg p-1.5 text-slate-300 opacity-0 transition-all hover:bg-red-50 hover:text-red-500 group-hover:opacity-100"
+                    className="rounded-lg p-1.5 text-slate-300 opacity-0 transition-[opacity,background-color,color] hover:bg-red-50 hover:text-red-500 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400 group-hover:opacity-100"
                   >
                     <Trash2 className="h-4 w-4" />
                   </button>

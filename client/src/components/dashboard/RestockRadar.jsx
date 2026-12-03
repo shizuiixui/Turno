@@ -62,17 +62,18 @@ export function RestockRadar({ supplies = [], onAdd, onCycleStatus, onDelete }) 
             <input
               type="text"
               required
-              autoFocus
+              aria-label='Supply item name'
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="e.g. Dishwashing Soap"
-              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-navy-900 placeholder-slate-400 focus:border-navy-900 focus:outline-none"
+               className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-navy-900 placeholder-slate-400 focus-visible:border-navy-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy-900/20"
             />
             <div className="flex items-center gap-2">
               <select
+              aria-label='Supply stock status'
                 value={status}
                 onChange={(e) => setStatus(e.target.value)}
-                className="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-navy-900 focus:border-navy-900 focus:outline-none"
+                className="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-navy-900 focus-visible:border-navy-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy-900/20"
               >
                 <option value="in_stock">In Stock</option>
                 <option value="running_low">Running Low</option>
@@ -113,14 +114,16 @@ export function RestockRadar({ supplies = [], onAdd, onCycleStatus, onDelete }) 
                       type="button"
                       onClick={() => onCycleStatus(item._id, cfg.next)}
                       title="Click to update status"
-                      className={`min-w-[104px] rounded-full px-3 py-1 text-center text-xs font-semibold transition-colors active:scale-95 ${cfg.classes}`}
+                      className="rounded-lg p-1 text-slate-300 opacity-0 transition-[opacity,background-color,color] hover:bg-red-50 hover:text-red-500 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400 group-hover:opacity-100"
                     >
                       {cfg.label}
                     </button>
 
+                    {/* Delete Button */}
                     <button
                       type="button"
                       onClick={() => onDelete(item._id)}
+                      aria-label={`Remove${item.name}`}
                       title="Remove item"
                       className="rounded-lg p-1 text-slate-300 opacity-0 transition-all hover:bg-red-50 hover:text-red-500 group-hover:opacity-100"
                     >

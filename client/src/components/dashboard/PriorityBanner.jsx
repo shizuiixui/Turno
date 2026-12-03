@@ -64,11 +64,11 @@ export function PriorityBanner({ chore, members = [], onComplete, isCompleting }
           type="button"
           disabled={isCompleting}
           onClick={() => onComplete(chore._id)}
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-green px-7 py-3 text-sm font-semibold text-white shadow-lg shadow-brand-green/20 transition-all hover:bg-brand-green/90 active:scale-[0.98] disabled:opacity-60 sm:min-w-[200px]"
+          className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-green px-7 py-3 text-sm font-semibold text-white shadow-lg shadow-brand-green/20 transition-[background-color,transform] hover:bg-brand-green/90 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white disabled:opacity-60 sm:min-w-[200px]"
         >
           {isCompleting ? (
             <>
-              <Loader2 className="h-4 w-4 animate-spin" />
+              <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
               Passing baton...
             </>
           ) : (

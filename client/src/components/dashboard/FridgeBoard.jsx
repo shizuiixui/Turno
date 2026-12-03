@@ -55,11 +55,11 @@ export function FridgeBoard({ notes = [], onAdd, onDelete }) {
           <textarea
             rows={3}
             required
-            autoFocus
+            aria-label='Fridge note content'
             value={content}
             onChange={(e) => setContent(e.target.value)}
             placeholder="Write a note for your roommates (e.g. Landlord visiting Tuesday at 10 AM)..."
-            className="w-full resize-none rounded-xl border border-white/10 bg-navy-900/70 p-3 text-sm text-white placeholder-white/35 focus:border-brand-pink focus:outline-none"
+            className="w-full resize-none rounded-xl border border-white/10 bg-navy-900/70 p-3 text-sm text-white placeholder-white/35 focus-visible:border-brand-pink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-pink/30"
           />
           <div className="mt-3 flex justify-end">
             <button
@@ -101,8 +101,9 @@ export function FridgeBoard({ notes = [], onAdd, onDelete }) {
               <button
                 type="button"
                 onClick={() => onDelete(note._id)}
+                aria-label='Remove pinned note'
                 title="Remove note"
-                className="absolute right-3.5 top-3.5 rounded-lg p-1.5 text-amber-900/40 opacity-0 transition-all hover:bg-amber-900/10 hover:text-red-700 group-hover:opacity-100"
+                className="absolute right-3.5 top-3.5 rounded-lg p-1.5 text-amber-900/40 opacity-0 transition-[opacity,background-color,color] hover:bg-amber-900/10 hover:text-red-700 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600 group-hover:opacity-100"
               >
                 <Trash2 className="h-3.5 w-3.5" />
               </button>

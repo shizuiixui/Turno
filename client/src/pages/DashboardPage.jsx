@@ -216,6 +216,7 @@ export function DashboardPage() {
     showToast('Pinned note to the Fridge Board.');
   };
 
+  <h1 className='sr-only'>Apartment Dashboard</h1>
   const handleDeleteNote = async (noteId) => {
     const previous = notes;
     setNotes((prev) => prev.filter((n) => n._id !== noteId));
@@ -342,6 +343,7 @@ export function DashboardPage() {
       {toast && (
         <div
           role="status"
+          aria-live='polite'
           className={`fixed bottom-5 right-5 z-50 flex items-center gap-2.5 rounded-xl border px-4 py-3 text-xs font-semibold shadow-2xl shadow-black/50 ${
             toast.type === 'error'
               ? 'border-red-500/30 bg-red-950/95 text-red-100'
