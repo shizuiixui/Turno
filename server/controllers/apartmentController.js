@@ -1,4 +1,5 @@
 import { Apartment } from '../models/Apartment.js';
+import { User } from '../models/User.js';
 
 // Generate Code
 const generateCode = () => {
@@ -32,6 +33,10 @@ export const createApartment = async (req, res, next) => {
       members: members || [],
     });
 
+    if (userId) {
+      await User.findByIdAndUpdate(userId, { apartmentId: apartment._id});
+    }
+
     res.status(201).json({ success: true, data: apartment });
   } catch (error) {
     next(error);
@@ -43,6 +48,10 @@ export const joinApartmentByCode = async (req, res, next) => {
   try {
     const { code, memberName, avatarColor } = req.body;
 
+    if (userId) {
+      await User.findByIdAndUpdate(userId, { apartmentId: apartment._id});
+    }
+    
     if (!code || !memberName) {
       return res.status(400).json({
         success: false,
