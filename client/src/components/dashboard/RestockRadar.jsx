@@ -126,9 +126,9 @@ export function RestockRadar({ supplies = [], onAdd, onCycleStatus, onDelete }) 
                       onClick={() => onDelete(item._id)}
                       aria-label={`Remove${item.name}`}
                       title="Remove item"
-                      className="rounded-lg p-1 text-slate-300 opacity-0 transition-[opacity,background-color,color] hover:bg-red-50 hover:text-red-500 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400 group-hover:opacity-100"
+                      className="rounded-lg p-1 text-black transition-[opacity,background-color,color] hover:bg-red-50 hover:text-red-500 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400"
                     >
-                      <Trash2 className="h-3.5 w-3.5" />
+                      <Trash2 className="h-3.5 w-3.5" aria-hidden='true' />
                     </button>
                   </div>
                 </li>

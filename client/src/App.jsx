@@ -4,9 +4,20 @@ import { LandingPage } from './pages/LandingPage';
 import { OnboardingPage } from './pages/OnboardingPage';
 import { DashboardPage } from './pages/DashboardPage';
 
-function ProtectedRoute({ children }) {
-  const { isAuthenticated } = useAuth();
-  if (!isAuthenticated) return <Navigate to="/" replace />;
+function ProtectedRoute({ children, requireApartment = false, redirectIfHasApartment = false }) {
+  const { isAuthenticated, user } = useAuth();
+
+  if (!isAuthenticated) 
+    return <Navigate to="/" replace />;
+
+  if(requireApartment && !user?.apartmentId) {
+    return <Navigate to='/onboarding' replace />;
+  }
+
+  if(redirectIfHasApartment && user?.apartmentId) {
+    return <Navigate to='/dashboard' replace />;
+  }
+
   return children;
 }
 
@@ -19,7 +30,7 @@ export function App() {
           <Route
             path="/onboarding"
             element={
-              <ProtectedRoute>
+              <ProtectedRoute redirectIfHasApartment>
                 <OnboardingPage />
               </ProtectedRoute>
             }
@@ -27,11 +38,12 @@ export function App() {
           <Route
             path="/dashboard"
             element={
-              <ProtectedRoute>
+              <ProtectedRoute requireApartment>
                 <DashboardPage />
               </ProtectedRoute>
             }
           />
+          <Route path = '*' element={<Navigate to ='/' replace />} />
         </Routes>
       </AuthProvider>
     </BrowserRouter>
