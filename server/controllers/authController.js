@@ -9,6 +9,17 @@ const generateOTP = () => crypto.randomInt(100000, 1000000).toString();
 const otpStore = new Map();
 const OTP_TTL_MS = 60 * 60 * 1000; // 1 hour
 
+const signToken = (user) => {
+  if (!process.env.JWT_SECRET) {
+    throw new Error('JWT_SECRET is not configured');
+  }
+  return jwt.sign(
+    { id: user._id, email: user.email },
+    process.env.JWT_SECRET,
+    { expiresIn: '7d' }
+  );
+};
+
 // Register User
 export const register = async (req, res, next) => {
   try {
@@ -82,9 +93,9 @@ export const verifyOTP = async (req, res, next) => {
       return res.status(400).json({ success: false, message: 'OTP has expired. Please request a new one.' });
     }
 
-    if (record.otp !== String (otp).trim()) {
+    if (record.otp !== String(otp).trim()) {
       record.attempts += 1;
-      if(record.attempts >= 5) {
+      if (record.attempts >= 5) {
         otpStore.delete(normalizedEmail);
         return res.status(429).json({
           success: false,
@@ -98,16 +109,7 @@ export const verifyOTP = async (req, res, next) => {
     await user.save();
     otpStore.delete(normalizedEmail);
 
-    const signToken = (user) => {
-      if (!process.env.JWT_SECRET) {
-        throw new Error('JWT_SECRET is not configured');
-      }
-      return jwt.sign(
-        { id: user._id, email: user.email },
-        process.env.JWT_SECRET,
-        { expiresIn: '7d' }
-      );
-    };
+    const token = signToken(user);
 
     res.status(200).json({
       success: true,
@@ -119,7 +121,7 @@ export const verifyOTP = async (req, res, next) => {
         email: user.email,
         apartmentId: user.apartmentId,
         avatarColor: user.avatarColor,
-      },
+      }
     });
   } catch (error) {
     next(error);
@@ -144,6 +146,7 @@ export const resendOTP = async (req, res, next) => {
     otpStore.set(normalizedEmail, {
       otp,
       expiresAt: Date.now() + OTP_TTL_MS,
+      attempts: 0,
     });
 
     await sendOTPEmail(user.email, otp, user.name);
@@ -182,16 +185,7 @@ export const login = async (req, res, next) => {
       return res.status(401).json({ success: false, message: 'Invalid email or password' });
     }
 
-    const signToken = (user) => {
-      if (!process.env.JWT_SECRET) {
-        throw new Error('JWT_SECRET is not configured');
-      }
-      return jwt.sign(
-        { id: user._id, email: user.email },
-        process.env.JWT_SECRET,
-        { expiresIn: '7d' }
-      );
-    };
+    const token = signToken(user);
 
     res.status(200).json({
       success: true,
@@ -202,8 +196,8 @@ export const login = async (req, res, next) => {
         email: user.email,
         apartmentId: user.apartmentId,
         avatarColor: user.avatarColor,
-      },
-    });
+      }
+    })
   } catch (error) {
     next(error);
   }
