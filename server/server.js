@@ -6,6 +6,7 @@ import { fileURLToPath } from 'url';
 import { connectDB } from './config/db.js';
 import { notFoundHandler, errorHandler } from './middleware/errorHandler.js';
 import { protect } from './middleware/authMiddleware.js';
+import { sanitizeRequest } from './middleware/sanitize.js';
 import apartmentRoutes from './routes/apartmentRoutes.js';
 import choreRoutes from './routes/choreRoutes.js';
 import supplyRoutes from './routes/supplyRoutes.js';
@@ -28,6 +29,9 @@ app.use(
   })
 );
 app.use(express.json());
+app.use(express.json({ limit: '100kb' }));
+app.use(sanitizeRequest);
+
 // API Routes
 app.get('/api/health', (req, res) => {
   res.status(200).json({ status: 'ok', timestamp: new Date().toISOString() });

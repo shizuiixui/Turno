@@ -9,6 +9,7 @@ export const connectDB = async () => {
   }
 
   try {
+    mongoose.set('sanitizeFilter', true);
     const conn = await mongoose.connect(uri);
     console.log(`[Database] MongoDB connected: ${conn.connection.host}`);
   } catch (error) {
