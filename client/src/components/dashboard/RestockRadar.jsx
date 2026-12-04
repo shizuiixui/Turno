@@ -24,6 +24,7 @@ export function RestockRadar({ supplies = [], onAdd, onCycleStatus, onDelete }) 
   const [name, setName] = useState('');
   const [status, setStatus] = useState('in_stock');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [confirmDeleteId, setConfirmDeleteId] = useState(null);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -120,16 +121,41 @@ export function RestockRadar({ supplies = [], onAdd, onCycleStatus, onDelete }) 
                       {cfg.label}
                     </button>
 
-                    {/* Delete Button */}
-                    <button
-                      type="button"
-                      onClick={() => onDelete(item._id)}
-                      aria-label={`Remove${item.name}`}
-                      title="Remove item"
-                      className="rounded-lg p-1 text-black transition-[opacity,background-color,color] hover:bg-red-50 hover:text-red-500 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" aria-hidden='true' />
-                    </button>
+                                       {/* Delete Button / Inline Confirmation */}
+                    {confirmDeleteId === item._id ? (
+                      <div className="flex items-center gap-1">
+                        <span className="text-[11px] font-semibold text-red-600">
+                          Delete?
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            onDelete(item._id);
+                            setConfirmDeleteId(null);
+                          }}
+                          className="rounded-md bg-red-600 px-2 py-0.5 text-[11px] font-semibold text-white transition-colors hover:bg-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400"
+                        >
+                          Yes
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setConfirmDeleteId(null)}
+                          className="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600 transition-colors hover:bg-slate-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400"
+                        >
+                          Cancel
+                        </button>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => setConfirmDeleteId(item._id)}
+                        aria-label={`Remove ${item.name}`}
+                        title="Remove item"
+                        className="rounded-lg p-1 text-black opacity-0 transition-[opacity,background-color,color] hover:bg-red-50 hover:text-red-500 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400 group-hover:opacity-100"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                      </button>
+                    )}
                   </div>
                 </li>
               );
