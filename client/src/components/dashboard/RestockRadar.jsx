@@ -113,8 +113,9 @@ export function RestockRadar({ supplies = [], onAdd, onCycleStatus, onDelete }) 
                     <button
                       type="button"
                       onClick={() => onCycleStatus(item._id, cfg.next)}
+                      aria-label={`${item.name}:${cfg.lanel}.Click to change status`}
                       title="Click to update status"
-                      className="rounded-lg p-1 text-slate-300 opacity-0 transition-[opacity,background-color,color] hover:bg-red-50 hover:text-red-500 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400 group-hover:opacity-100"
+                        className={`min-w-[104px] rounded-full px-3 py-1 text-center text-xs font-semibold transition-[background-color,transform] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy-900 ${cfg.classes}`}
                     >
                       {cfg.label}
                     </button>
@@ -125,7 +126,7 @@ export function RestockRadar({ supplies = [], onAdd, onCycleStatus, onDelete }) 
                       onClick={() => onDelete(item._id)}
                       aria-label={`Remove${item.name}`}
                       title="Remove item"
-                      className="rounded-lg p-1 text-slate-300 opacity-0 transition-all hover:bg-red-50 hover:text-red-500 group-hover:opacity-100"
+                      className="rounded-lg p-1 text-slate-300 opacity-0 transition-[opacity,background-color,color] hover:bg-red-50 hover:text-red-500 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400 group-hover:opacity-100"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
