@@ -71,7 +71,20 @@ export const createChore = async (req, res, next) => {
 export const updateChore = async (req, res, next) => {
   try {
     const { id } = req.params;
-    const updated = await Chore.findByIdAndUpdate(id, req.body, { new: true, runValidators: true });
+    const { title, icon, frequency, rotationOrder, currentAssignee, dueDate } = req.body;
+    const updates = {};
+    if (title !== undefined) updates.title = title;
+    if (icon !== undefined) updates.icon = icon;
+    if (frequency !== undefined) updates.frequency = frequency;
+    if (rotationOrder !== undefined) updates.rotationOrder = rotationOrder;
+    if (currentAssignee !== undefined) updates.currentAssignee = currentAssignee;
+    if (dueDate !== undefined) updates.dueDate = dueDate;
+
+    const updated = await Chore.findOneAndUpdate(
+      { _id: id, apartmentId: req.user.apartmentId },
+      updates,
+      { returnDocument: 'after', runValidators: true }
+    );
 
     if (!updated) {
       return res.status(404).json({ success: false, message: 'Chore not found' });
