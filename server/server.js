@@ -5,6 +5,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { connectDB } from './config/db.js';
 import { notFoundHandler, errorHandler } from './middleware/errorHandler.js';
+import { protect } from './middleware/authMiddleware.js';
 import apartmentRoutes from './routes/apartmentRoutes.js';
 import choreRoutes from './routes/choreRoutes.js';
 import supplyRoutes from './routes/supplyRoutes.js';
@@ -33,10 +34,10 @@ app.get('/api/health', (req, res) => {
 });
 
 app.use('/api/auth', authRoutes);
-app.use('/api/apartments', apartmentRoutes);
-app.use('/api/chores', choreRoutes);
-app.use('/api/supplies', supplyRoutes);
-app.use('/api/notes', noteRoutes);
+app.use('/api/apartments', protect,  apartmentRoutes);
+app.use('/api/chores', protect, choreRoutes);
+app.use('/api/supplies', protect, supplyRoutes);
+app.use('/api/notes', protect, noteRoutes);
 
 // Error Handlers
 app.use(notFoundHandler);
