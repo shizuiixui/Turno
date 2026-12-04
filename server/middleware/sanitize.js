@@ -4,7 +4,7 @@ function sanitizeObject(obj) {
     if(Array.isArray(obj)) {
         for (let i = 0; i<obj.length;i++) {
             if(typeof obj[i]==='string') {
-                obg[i] = obj[i].replace(/\0/g,'').trim();
+                obj[i] = obj[i].replace(/\0/g, '').trim();
             } else {
                 sanitizeObject(obj[i]);
             }
