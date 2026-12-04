@@ -38,7 +38,7 @@ app.use(
     credentials: true,
   })
 );
-app.use(express.json());
+app.set('trust proxy', 1);
 app.use(express.json({ limit: '100kb' }));
 app.use(sanitizeRequest);
 
@@ -47,12 +47,11 @@ app.get('/api/health', (req, res) => {
   res.status(200).json({ status: 'ok', timestamp: new Date().toISOString() });
 });
 
-app.use('/api/auth', authRoutes);
+app.use('/api/auth', authLimiter, authRoutes); 
 app.use('/api/apartments', protect,  apartmentRoutes);
 app.use('/api/chores', protect, choreRoutes);
 app.use('/api/supplies', protect, supplyRoutes);
 app.use('/api/notes', protect, noteRoutes);
-app.use('/api/auth', authLimiter, authRoutes); 
 
 // Error Handlers
 app.use(notFoundHandler);
