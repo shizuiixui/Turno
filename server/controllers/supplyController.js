@@ -3,9 +3,9 @@ import { Supply } from '../models/Supply.js';
 // Get Supplies
 export const getSupplies = async (req, res, next) => {
   try {
-    const { apartmentId } = req.query;
+    const apartmentId = req.user.apartmentId;
     if (!apartmentId) {
-      return res.status(400).json({ success: false, message: 'apartmentId query parameter is required' });
+      return res.status(400).json({ success: false, message: 'User does not belong to an apartment' });
     }
 
     const supplies = await Supply.find({ apartmentId }).sort({ updatedAt: -1 });
@@ -18,7 +18,8 @@ export const getSupplies = async (req, res, next) => {
 // Create Supply
 export const createSupply = async (req, res, next) => {
   try {
-    const { apartmentId, name, category, status } = req.body;
+    const apartmentId = req.user.apartmentId;
+    const { name, category, status } = req.body;
 
     if (!apartmentId || !name) {
       return res.status(400).json({
@@ -44,7 +45,17 @@ export const createSupply = async (req, res, next) => {
 export const updateSupply = async (req, res, next) => {
   try {
     const { id } = req.params;
-    const updated = await Supply.findByIdAndUpdate(id, req.body, { new: true, runValidators: true });
+    const { name, category, status } = req.body;
+    const updates = {};
+    if (name !== undefined) updates.name = name;
+    if (category !== undefined) updates.category = category;
+    if (status !== undefined) updates.status = status;
+
+    const updated = await Supply.findOneAndUpdate(
+      { _id: id, apartmentId: req.user.apartmentId },
+      updates,
+      { returnDocument: 'after', runValidators: true }
+    );
 
     if (!updated) {
       return res.status(404).json({ success: false, message: 'Supply item not found' });
@@ -59,15 +70,18 @@ export const updateSupply = async (req, res, next) => {
 export const restockSupply = async (req, res, next) => {
   try {
     const { id } = req.params;
-    const { restockedBy } = req.body;
+    const { restockedBy } = req.body || {};
 
-    const supply = await Supply.findById(id);
+    const supply = await Supply.findOne({
+      _id: id,
+      apartmentId: req.user.apartmentId,
+    });
     if (!supply) {
       return res.status(404).json({ success: false, message: 'Supply item not found' });
     }
 
     supply.status = 'in_stock';
-    supply.lastRestockedBy = restockedBy || 'Roommate';
+    supply.lastRestockedBy = restockedBy || req.user.name || 'Roommate';
     supply.lastRestockedAt = new Date();
 
     await supply.save();
@@ -81,7 +95,10 @@ export const restockSupply = async (req, res, next) => {
 export const deleteSupply = async (req, res, next) => {
   try {
     const { id } = req.params;
-    const deleted = await Supply.findByIdAndDelete(id);
+    const deleted = await Supply.findOneAndDelete({
+      _id: id,
+      apartmentId: req.user.apartmentId,
+    });
 
     if (!deleted) {
       return res.status(404).json({ success: false, message: 'Supply item not found' });

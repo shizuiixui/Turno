@@ -14,7 +14,7 @@ const generateCode = () => {
 // Create Apartment
 export const createApartment = async (req, res, next) => {
   try {
-    const { name, members, code, userId} = req.body;
+    const { name, members, code, userId } = req.body;
 
     if (!name) {
       return res.status(400).json({ success: false, message: 'Apartment name is required' });
@@ -34,7 +34,7 @@ export const createApartment = async (req, res, next) => {
     });
 
     if (userId) {
-      await User.findByIdAndUpdate(userId, { apartmentId: apartment._id});
+      await User.findByIdAndUpdate(userId, { apartmentId: apartment._id });
     }
 
     res.status(201).json({ success: true, data: apartment });
@@ -44,7 +44,7 @@ export const createApartment = async (req, res, next) => {
 };
 
 // Join Apartment Via Code
-    export const joinApartmentByCode = async (req, res, next) => {
+export const joinApartmentByCode = async (req, res, next) => {
   try {
     const { code, memberName, avatarColor, userId } = req.body;
 
@@ -73,7 +73,7 @@ export const createApartment = async (req, res, next) => {
     }
 
     if (userId) {
-      await User.findByIdAndUpdate(userId, { apartmentId: apartment._id });
+      await User.findByIdAndUpdate(req.userId, { apartmentId: apartment._id });
     }
 
     res.status(200).json({ success: true, data: apartment });
@@ -87,8 +87,8 @@ export const getApartmentById = async (req, res, next) => {
     const { id } = req.params;
     const apartment = await Apartment.findById(id);
 
-    if (!apartment) {
-      return res.status(404).json({ success: false, message: 'Apartment not found' });
+    if (!req.user.apartmentId || req.user.apartmentId.toString() !== id) {
+      return res.status(403).json({ success: false, message: 'Forbidden: not your apartment' });
     }
 
     res.status(200).json({ success: true, data: apartment });

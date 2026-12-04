@@ -2,9 +2,9 @@ import { Note } from '../models/Note.js';
 
 export const getNotes = async (req, res, next) => {
   try {
-    const { apartmentId } = req.query;
+    const apartmentId = req.user.apartmentId;
     if (!apartmentId) {
-      return res.status(400).json({ success: false, message: 'apartmentId query parameter is required' });
+      return res.status(400).json({ success: false, message: 'User does not belong to an apartment' });
     }
 
     const notes = await Note.find({ apartmentId }).sort({ isPinned: -1, createdAt: -1 });
@@ -17,7 +17,9 @@ export const getNotes = async (req, res, next) => {
 // Create Note
 export const createNote = async (req, res, next) => {
   try {
-    const { apartmentId, content, author, color, isPinned } = req.body;
+    const apartmentId = req.user.apartmentId;
+    const { content, color, isPinned } = req.body;
+    const author = req.user.name || req.body.author;
 
     if (!apartmentId || !content || !author) {
       return res.status(400).json({
@@ -44,7 +46,17 @@ export const createNote = async (req, res, next) => {
 export const updateNote = async (req, res, next) => {
   try {
     const { id } = req.params;
-    const updated = await Note.findByIdAndUpdate(id, req.body, { new: true, runValidators: true });
+    const { content, color, isPinned } = req.body;
+    const updates = {};
+    if (content !== undefined) updates.content = content;
+    if (color !== undefined) updates.color = color;
+    if (isPinned !== undefined) updates.isPinned = Boolean(isPinned);
+
+    const updated = await Note.findOneAndUpdate(
+      { _id: id, apartmentId: req.user.apartmentId },
+      updates,
+      { returnDocument: 'after', runValidators: true }
+    );
 
     if (!updated) {
       return res.status(404).json({ success: false, message: 'Note not found' });
@@ -60,7 +72,10 @@ export const updateNote = async (req, res, next) => {
 export const deleteNote = async (req, res, next) => {
   try {
     const { id } = req.params;
-    const deleted = await Note.findByIdAndDelete(id);
+    const deleted = await Note.findOneAndDelete({
+      _id: id,
+      apartmentId: req.user.apartmentId,
+    });
 
     if (!deleted) {
       return res.status(404).json({ success: false, message: 'Note not found' });

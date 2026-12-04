@@ -25,9 +25,9 @@ const getNextDueDate = (currentDate, frequency) => {
 
 export const getChores = async (req, res, next) => {
   try {
-    const { apartmentId } = req.query;
+    const apartmentId = req.user.apartmentId;
     if (!apartmentId) {
-      return res.status(400).json({ success: false, message: 'apartmentId query parameter is required' });
+      return res.status(400).json({ success: false, message: 'User does not belong to an apartment' });
     }
 
     const chores = await Chore.find({ apartmentId }).sort({ dueDate: 1 });
@@ -39,7 +39,8 @@ export const getChores = async (req, res, next) => {
 
 export const createChore = async (req, res, next) => {
   try {
-    const { apartmentId, title, icon, frequency, rotationOrder, currentAssignee, dueDate } = req.body;
+    const apartmentId = req.user.apartmentId;
+    const { title, icon, frequency, rotationOrder, currentAssignee, dueDate } = req.body;
 
     if (!apartmentId || !title) {
       return res.status(400).json({
@@ -85,7 +86,10 @@ export const updateChore = async (req, res, next) => {
 export const deleteChore = async (req, res, next) => {
   try {
     const { id } = req.params;
-    const deleted = await Chore.findByIdAndDelete(id);
+    const deleted = await Chore.findOneAndDelete({
+      _id: id,
+      apartmentId: req.user.apartmentId,
+    });
 
     if (!deleted) {
       return res.status(404).json({ success: false, message: 'Chore not found' });
@@ -102,7 +106,10 @@ export const completeChore = async (req, res, next) => {
     const { id } = req.params;
     const { completedBy } = req.body;
 
-    const chore = await Chore.findById(id);
+    const chore = await Chore.findOne({
+      _id: id,
+      apartmentId: req.user.apartmentId,
+    });
     if (!chore) {
       return res.status(404).json({ success: false, message: 'Chore not found' });
     }
