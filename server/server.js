@@ -2,6 +2,8 @@ import express from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
 import path from 'path';
+import helmet from 'helmet';
+import rateLimit from 'express-rate-limit';
 import { fileURLToPath } from 'url';
 import { connectDB } from './config/db.js';
 import { notFoundHandler, errorHandler } from './middleware/errorHandler.js';
@@ -20,6 +22,14 @@ dotenv.config({ path: path.resolve(__dirname, '.env') });
 const app = express();
 const PORT = process.env.PORT || 5000;
 const CLIENT_URL = process.env.CLIENT_URL || 'http://localhost:5173';
+
+const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 20,
+  message: { success: false, message: 'Too many request, please try again later.'},
+});
+
+app.use(helmet());
 
 // Middleware
 app.use(
@@ -42,6 +52,7 @@ app.use('/api/apartments', protect,  apartmentRoutes);
 app.use('/api/chores', protect, choreRoutes);
 app.use('/api/supplies', protect, supplyRoutes);
 app.use('/api/notes', protect, noteRoutes);
+app.use('/api/auth', authLimiter, authRoutes); 
 
 // Error Handlers
 app.use(notFoundHandler);

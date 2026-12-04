@@ -46,6 +46,7 @@ export const register = async (req, res, next) => {
     otpStore.set(normalizedEmail, {
       otp,
       expiresAt: Date.now() + OTP_TTL_MS,
+      attempts: 0
     });
 
     await sendOTPEmail(normalizedEmail, otp, name);
@@ -81,7 +82,15 @@ export const verifyOTP = async (req, res, next) => {
       return res.status(400).json({ success: false, message: 'OTP has expired. Please request a new one.' });
     }
 
-    if (record.otp !== otp.trim()) {
+    if (record.otp !== String (otp).trim()) {
+      record.attempts += 1;
+      if(record.attempts >= 5) {
+        otpStore.delete(normalizedEmail);
+        return res.status(429).json({
+          success: false,
+          message: 'Too many failed attempts. Please request a new code.'
+        });
+      }
       return res.status(400).json({ success: false, message: 'Invalid verification code' });
     }
 
