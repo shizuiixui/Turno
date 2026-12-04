@@ -89,11 +89,16 @@ export const verifyOTP = async (req, res, next) => {
     await user.save();
     otpStore.delete(normalizedEmail);
 
-    const token = jwt.sign(
-      { id: user._id, email: user.email },
-      process.env.JWT_SECRET || 'turno_secret_fallback',
-      { expiresIn: '7d' }
-    );
+    const signToken = (user) => {
+      if (!process.env.JWT_SECRET) {
+        throw new Error('JWT_SECRET is not configured');
+      }
+      return jwt.sign(
+        { id: user._id, email: user.email },
+        process.env.JWT_SECRET,
+        { expiresIn: '7d' }
+      );
+    };
 
     res.status(200).json({
       success: true,
@@ -168,11 +173,16 @@ export const login = async (req, res, next) => {
       return res.status(401).json({ success: false, message: 'Invalid email or password' });
     }
 
-    const token = jwt.sign(
-      { id: user._id, email: user.email },
-      process.env.JWT_SECRET || 'turno_secret_fallback',
-      { expiresIn: '7d' }
-    );
+    const signToken = (user) => {
+      if (!process.env.JWT_SECRET) {
+        throw new Error('JWT_SECRET is not configured');
+      }
+      return jwt.sign(
+        { id: user._id, email: user.email },
+        process.env.JWT_SECRET,
+        { expiresIn: '7d' }
+      );
+    };
 
     res.status(200).json({
       success: true,
