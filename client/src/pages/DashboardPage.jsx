@@ -8,6 +8,8 @@ import { ChoresList } from '../components/dashboard/ChoreList';
 import { RestockRadar } from '../components/dashboard/RestockRadar';
 import { FridgeBoard } from '../components/dashboard/FridgeBoard';
 import { NewTaskModal } from '../components/dashboard/NewTaskModal';
+import { RestockRadarView } from '../components/dashboard/RestockRadarView';
+import { FridgeBoardView } from '../components/dashboard/FridgeBoardView';
 
 function formatPriorityDueLabel(dateStr) {
   if (!dateStr) return 'Due Today';
@@ -45,9 +47,6 @@ export function DashboardPage() {
   const [completingId, setCompletingId] = useState(null);
   const [toast, setToast] = useState(null);
 
-  const choresRef = useRef(null);
-  const restockRef = useRef(null);
-  const fridgeRef = useRef(null);
   const toastTimerRef = useRef(null);
 
   const showToast = useCallback((message, type = 'success') => {
@@ -102,15 +101,10 @@ export function DashboardPage() {
 
   const handleTabChange = (tabId) => {
     setActiveTab(tabId);
-    const refMap = {
-      chores: choresRef,
-      restock: restockRef,
-      fridge: fridgeRef,
-    };
-    refMap[tabId]?.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    window.scrollTo({ top: 0, behavior: 'smooth'});
   };
 
-  // Pick most urgent chore: prefer current user's earliest chore, else earliest overall
+  
   const priorityChore = useMemo(() => {
     if (chores.length === 0) return null;
     const myName = user?.name?.trim().toLowerCase();
@@ -283,6 +277,19 @@ export function DashboardPage() {
               Try Again
             </button>
           </div>
+        ) : activeTab === 'restock' ? (
+          <RestockRadarView
+            supplies={supplies}
+            onAdd={handleAddSupply}
+            onCycleStatus={handleCycleSupplyStatus}
+            onDelete={handleDeleteSupply}
+          />
+        ) : activeTab === 'fridge' ? (
+          <FridgeBoardView
+            notes={notes}
+            onAdd={handleAddNote}
+            onDelete={handleDeleteNote}
+          />
         ) : (
           <div className="space-y-8">
             {/* Top: Today's Priority Banner */}
@@ -296,7 +303,7 @@ export function DashboardPage() {
             {/* Main 2-Column Hub */}
             <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
               {/* Left: Upcoming Chores */}
-              <div ref={choresRef} className="scroll-mt-24 lg:col-span-7 xl:col-span-8">
+              <div className="lg:col-span-7 xl:col-span-8">
                 <ChoresList
                   chores={chores}
                   members={members}
@@ -308,23 +315,18 @@ export function DashboardPage() {
 
               {/* Right: Restock Radar + Fridge Board */}
               <div className="space-y-8 lg:col-span-5 xl:col-span-4">
-                <div ref={restockRef} className="scroll-mt-24">
-                  <RestockRadar
-                    supplies={supplies}
-                    onAdd={handleAddSupply}
-                    onCycleStatus={handleCycleSupplyStatus}
-                    onDelete={handleDeleteSupply}
-                  />
-                </div>
+                <RestockRadar
+                  supplies={supplies}
+                  onAdd={handleAddSupply}
+                  onCycleStatus={handleCycleSupplyStatus}
+                  onDelete={handleDeleteSupply}
+                />
 
-                <div ref={fridgeRef} className="scroll-mt-24">
-                  <FridgeBoard
-                    notes={notes}
-                    onAdd={handleAddNote}
-                    onDelete={handleDeleteNote}
-                  />
-                </div>
-              </div>
+                <FridgeBoard
+                  notes={notes}
+                  onAdd={handleAddNote}
+                  onDelete={handleDeleteNote}
+                />              </div>
             </div>
           </div>
         )}
