@@ -67,7 +67,7 @@ Turno/
 ### Prerequisites
 - **Node.js** v20+
 - **MongoDB Atlas** cluster (or local MongoDB instance)
-- **Resend** API key (optional for local dev — OTP codes print in the server terminal as a fallback if omitted)
+- **Gmail address + App Password** 
 
 ### 1. Clone the repository
 
@@ -90,8 +90,9 @@ PORT=5000
 MONGODB_URI=mongodb+srv://<username>:<password>@<cluster>.mongodb.net/turno?retryWrites=true&w=majority
 CLIENT_URL=http://localhost:5173
 
-# Transactional Email (Resend)
-RESEND_API_KEY=re_your_api_key_here
+# Transactional Email (Nodemailer + Gmail App Password)
+EMAIL_USER=your_gmail@gmail.com
+EMAIL_PASS=your_16_char_gmail_app_password
 
 # JWT Session Secret
 JWT_SECRET=your_random_64_char_hex_secret
