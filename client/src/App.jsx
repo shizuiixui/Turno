@@ -4,6 +4,20 @@ import { LandingPage } from './pages/LandingPage';
 import { OnboardingPage } from './pages/OnboardingPage';
 import { DashboardPage } from './pages/DashboardPage';
 
+function PublicOnlyRoute({ children }) {
+  const { isAuthenticated , user } = useAuth();
+
+  if(isAuthenticated) {
+    return (
+      <Navigate
+      to={user?.apartmentId? '/dashboard': '/onboarding'}
+      replace
+      />
+    )
+  }
+  return children;
+}
+
 function ProtectedRoute({ children, requireApartment = false, redirectIfHasApartment = false }) {
   const { isAuthenticated, user } = useAuth();
 
@@ -26,7 +40,12 @@ export function App() {
     <BrowserRouter>
       <AuthProvider>
         <Routes>
-          <Route path="/" element={<LandingPage />} />
+          <Route path="/" element={
+            <PublicOnlyRoute>
+            <LandingPage/>
+            </PublicOnlyRoute>
+            }
+          />
           <Route
             path="/onboarding"
             element={

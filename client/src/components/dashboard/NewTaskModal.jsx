@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { X, Loader2, RefreshCw } from 'lucide-react';
+import { X, Loader2, RefreshCw, ChevronDown } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 
 const FREQUENCY_OPTIONS = [
@@ -147,11 +147,12 @@ export function NewTaskModal({ onClose, members = [], onCreate }) {
               <label htmlFor="task-frequency" className="mb-1.5 block text-xs font-semibold text-white/80">
                 Frequency
               </label>
+              <div className='relative'>
               <select
                 id="task-frequency"
                 value={frequency}
                 onChange={(e) => setFrequency(e.target.value)}
-                className="w-full rounded-xl border border-white/10 bg-navy-900/70 px-3 py-2.5 text-sm text-white focus:border-brand-pink focus:outline-none"
+                className="w-full appearance-none rounded-xl border border-white/10 bg-navy-900/70 py-2.5 pl-3.5 pr-9 text-sm text-white focus-visible:border-brand-pink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-pink/30"
               >
                 {FREQUENCY_OPTIONS.map((opt) => (
                   <option key={opt.value} value={opt.value} className="bg-navy-900 text-white">
@@ -159,6 +160,11 @@ export function NewTaskModal({ onClose, members = [], onCreate }) {
                   </option>
                 ))}
               </select>
+              <ChevronDown
+              className='pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/55'
+              aria-hidden='true'
+              />
+              </div>
             </div>
 
             <div>
@@ -221,11 +227,12 @@ export function NewTaskModal({ onClose, members = [], onCreate }) {
               <label htmlFor="task-assignee" className="mb-1.5 block text-xs font-semibold text-white/80">
                 Who Goes First?
               </label>
+              <div className='relative'>
               <select
                 id="task-assignee"
                 value={currentAssignee}
                 onChange={(e) => setCurrentAssignee(e.target.value)}
-                className="w-full rounded-xl border border-white/10 bg-navy-900/70 px-3 py-2.5 text-sm text-white focus:border-brand-pink focus:outline-none"
+                className="w-full appearance-none rounded-xl border border-white/10 bg-navy-900/70 py-2.5 pl-3.5 pr-9 text-sm text-white focus-visible:border-brand-pink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-pink/30"
               >
                 {rotationOrder.map((name) => (
                   <option key={name} value={name} className="bg-navy-900 text-white">
@@ -233,6 +240,11 @@ export function NewTaskModal({ onClose, members = [], onCreate }) {
                   </option>
                 ))}
               </select>
+              <ChevronDown 
+              className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/55"
+                aria-hidden="true"
+              />
+              </div>
             </div>
           )}
 
