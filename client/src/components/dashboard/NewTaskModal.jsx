@@ -35,6 +35,11 @@ export function NewTaskModal({ onClose, members = [], onCreate }) {
   );
   const [error, setError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [shake, setShake] = useState(false);
+  const handleBackdropClick = () => {
+    setShake(true);
+    setTimeout(() => setShake(false), 300);
+  };
 
   // Close on Escape
   useEffect(() => {
@@ -92,16 +97,18 @@ export function NewTaskModal({ onClose, members = [], onCreate }) {
       {/* Backdrop */}
       <div
         className="fixed inset-0 bg-navy-900/80 backdrop-blur-md"
-        onClick={onClose}
+        onClick={handleBackdropClick}
         aria-hidden="true"
       />
 
-            {/* Modal Card */}
-      <div
+      {/* Modal Card */}
+       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="new-task-title"
-        className="relative max-h-[90vh] w-full max-w-md overflow-y-auto overscroll-contain rounded-2xl border border-white/10 bg-navy-800 p-6 shadow-2xl shadow-black/60 sm:p-7"
+        className={`relative max-h-[90vh] w-full max-w-md overflow-y-auto overscroll-contain rounded-2xl border border-white/10 bg-navy-800 p-6 shadow-2xl shadow-black/60 transition-transform duration-150 sm:p-7 ${
+          shake ? 'scale-[1.02]' : 'scale-100'
+        }`}
       >
         <button
           type="button"
