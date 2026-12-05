@@ -108,6 +108,7 @@ export function ChoresList({ chores = [], members = [], onComplete, onDelete, co
             const assignee = chore.currentAssignee || 'Unassigned';
             const member = memberMap.get(assignee.toLowerCase());
             const isMine = assignee.toLowerCase() === myName.toLowerCase();
+            const avatarColor = member?.avatarColor || (isMine ? '#FF3366' : '#0284C7');
             const isCompleting = completingId === chore._id;
 
             return (
@@ -148,12 +149,11 @@ export function ChoresList({ chores = [], members = [], onComplete, onDelete, co
                 {/* Right: Roommate Turn Pill + Hover Delete */}
                 <div className="flex shrink-0 items-center gap-2">
                   <span
-                    className={`inline-flex items-center gap-2 rounded-full py-1 pl-1.5 pr-3 text-xs font-semibold text-navy-900 ${
-                      isMine ? 'bg-[#FFD6DE]' : 'bg-[#BAE6FD]'
-                    }`}
+                    style={{ backgroundColor: `${avatarColor}26` }}
+                    className="inline-flex items-center gap-2 rounded-full py-1 pl-1.5 pr-3 text-xs font-semibold text-navy-900"
                   >
                     <span
-                      style={{ backgroundColor: member?.avatarColor || (isMine ? '#FF3366' : '#0284C7') }}
+                      style={{ backgroundColor: avatarColor }}
                       className="flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-bold text-white"
                     >
                       {assignee.charAt(0).toUpperCase()}

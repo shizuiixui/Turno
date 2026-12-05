@@ -43,7 +43,13 @@ export function PriorityBanner({ chore, members = [], onComplete, isCompleting }
 
           {/* Pills Row */}
           <div className="mt-3.5 flex flex-wrap items-center gap-2.5">
-            <span className="inline-flex items-center gap-2 rounded-full bg-[#FFD6DE] py-1 pl-1.5 pr-3 text-xs font-semibold text-navy-900">
+            <span
+              style={{
+                backgroundColor: `${avatarColor}26`,
+                borderColor: `${avatarColor}66`,
+              }}
+              className="inline-flex items-center gap-2 rounded-full border py-1 pl-1.5 pr-3 text-xs font-semibold text-white"
+            >
               <span
                 style={{ backgroundColor: avatarColor }}
                 className="flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-bold text-white"

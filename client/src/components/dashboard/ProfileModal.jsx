@@ -208,6 +208,38 @@ export function ProfileModal({ onClose, onProfileSaved, onPasswordSaved }) {
                     </button>
                   );
                 })}
+
+                {/* Custom Color Picker Swatch */}
+                <label
+                  title="Pick any custom color"
+                  className="relative flex h-8 w-8 cursor-pointer items-center justify-center overflow-hidden rounded-full border border-white/25 bg-gradient-to-tr from-pink-500 via-yellow-400 to-cyan-400 transition-transform hover:scale-110"
+                >
+                  <input
+                    type="color"
+                    aria-label="Pick custom avatar color"
+                    value={avatarColor}
+                    onChange={(e) => setAvatarColor(e.target.value)}
+                    className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+                  />
+                  <span className="text-xs font-bold text-navy-900 drop-shadow">+</span>
+                </label>
+              </div>
+
+              {/* Live Chore Pill Preview */}
+              <div className="mt-3 flex items-center justify-between rounded-xl bg-white px-3.5 py-2.5">
+                <span className="text-xs font-medium text-slate-500">Chore tag preview</span>
+                <span
+                  style={{ backgroundColor: `${avatarColor}26` }}
+                  className="inline-flex items-center gap-2 rounded-full py-1 pl-1.5 pr-3 text-xs font-semibold text-navy-900"
+                >
+                  <span
+                    style={{ backgroundColor: avatarColor }}
+                    className="flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-bold text-white"
+                  >
+                    {previewInitial}
+                  </span>
+                  <span>{name.trim() || 'Your'}&apos;s Turn</span>
+                </span>
               </div>
             </div>
 
