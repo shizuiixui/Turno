@@ -3,6 +3,8 @@ import jwt from 'jsonwebtoken';
 import crypto from 'crypto';
 import { User } from '../models/User.js';
 import { sendOTPEmail } from '../utils/sendEmail.js';
+import { Apartment } from '../models/Apartment.js';
+import { Chore } from '../models/Chore.js';
 
 // Helper to generate a 6-digit OTP
 const generateOTP = () => crypto.randomInt(100000, 1000000).toString();
@@ -198,6 +200,116 @@ export const login = async (req, res, next) => {
         avatarColor: user.avatarColor,
       }
     })
+  } catch (error) {
+    next(error);
+  }
+};
+
+// Update Profile
+export const updateProfile = async (req, res, next) => {
+  try {
+    const { name, avatarColor } = req.body;
+    const user = await User.findById(req.user._id);
+
+    if (!user) {
+      return res.status(404).json({ success: false, message: 'User not found' });
+    }
+
+    const oldName = user.name;
+    const trimmedName = typeof name === 'string' ? name.trim() : '';
+
+    if (trimmedName) {
+      user.name = trimmedName;
+    }
+
+    if (typeof avatarColor === 'string' && /^#[0-9A-Fa-f]{6}$/.test(avatarColor)) {
+      user.avatarColor = avatarColor;
+    }
+
+    await user.save();
+
+    // Keep apartment member list & chore assignments in sync
+    if (user.apartmentId) {
+      const apartment = await Apartment.findById(user.apartmentId);
+      if (apartment) {
+        const member = apartment.members.find(
+          (m) => m.name.toLowerCase() === oldName.toLowerCase()
+        );
+        if (member) {
+          member.name = user.name;
+          member.avatarColor = user.avatarColor;
+          await apartment.save();
+        }
+      }
+
+      if (trimmedName && oldName.toLowerCase() !== user.name.toLowerCase()) {
+        await Chore.updateMany(
+          { apartmentId: user.apartmentId, currentAssignee: oldName },
+          { $set: { currentAssignee: user.name } }
+        );
+        await Chore.updateMany(
+          { apartmentId: user.apartmentId, rotationOrder: oldName },
+          { $set: { 'rotationOrder.$[elem]': user.name } },
+          { arrayFilters: [{ elem: oldName }] }
+        );
+      }
+    }
+
+    res.status(200).json({
+      success: true,
+      message: 'Profile updated successfully',
+      user: {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+        apartmentId: user.apartmentId,
+        avatarColor: user.avatarColor,
+      },
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// Change Password
+export const changePassword = async (req, res, next) => {
+  try {
+    const { currentPassword, newPassword } = req.body;
+
+    if (!currentPassword || !newPassword) {
+      return res.status(400).json({
+        success: false,
+        message: 'Current password and new password are required',
+      });
+    }
+
+    if (typeof newPassword !== 'string' || newPassword.length < 8) {
+      return res.status(400).json({
+        success: false,
+        message: 'New password must be at least 8 characters long',
+      });
+    }
+
+    const user = await User.findById(req.user._id);
+    if (!user) {
+      return res.status(404).json({ success: false, message: 'User not found' });
+    }
+
+    const isMatch = await bcrypt.compare(currentPassword, user.password);
+    if (!isMatch) {
+      return res.status(401).json({
+        success: false,
+        message: 'Current password is incorrect',
+      });
+    }
+
+    user.password = await bcrypt.hash(newPassword, 10);
+    await user.save();
+
+    res.status(200).json({
+      success: true,
+      message: 'Password updated successfully',
+    });
   } catch (error) {
     next(error);
   }
