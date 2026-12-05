@@ -78,6 +78,16 @@ export const apartmentAPI = {
         }),
 
     getById: (id) => request(`/apartments/${id}`),
+
+    removeMember: (apartmentId, memberId) =>
+        request(`/apartments/${apartmentId}/members/${memberId}`, {
+            method: 'DELETE',
+        }),
+
+    leave: (apartmentId) =>
+        request(`/apartments/${apartmentId}/leave`, {
+            method: 'POST',
+        }),
 };
 
 export const choreAPI = {

@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ChevronDown, Plus, Copy, Check, LogOut, Users } from 'lucide-react';
+import { ChevronDown, Plus, Copy, Check, LogOut, Users, UserMinus, DoorOpen } from 'lucide-react';
 import logo from '../../assets/logo.png';
 import { useAuth } from '../../context/AuthContext';
 
@@ -10,13 +10,28 @@ const TABS = [
   { id: 'fridge', label: 'Fridge Board' },
 ];
 
-export function DashboardNavbar({ apartment, activeTab, onTabChange, onNewTask, onOpenProfile }) {
+export function DashboardNavbar({
+  apartment,
+  activeTab,
+  onTabChange,
+  onNewTask,
+  onOpenProfile,
+  onRemoveMember,
+  onLeaveApartment,
+}) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
 
   const [menuOpen, setMenuOpen] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [confirmRemoveId, setConfirmRemoveId] = useState(null);
+  const [confirmLeave, setConfirmLeave] = useState(false);
+  const [isLeaving, setIsLeaving] = useState(false);
   const menuRef = useRef(null);
+
+  const isOwner = apartment?.ownerId
+    ? apartment.ownerId === user?.id
+    : apartment?.members?.[0]?.name?.toLowerCase() === user?.name?.toLowerCase();
 
   useEffect(() => {
     const handleClickOutside = (e) => {
@@ -65,7 +80,7 @@ export function DashboardNavbar({ apartment, activeTab, onTabChange, onNewTask, 
             </button>
 
             {menuOpen && (
-              <div className="absolute left-0 mt-2 w-60 rounded-2xl border border-white/10 bg-navy-800 p-4 shadow-2xl shadow-black/60">
+              <div className="absolute left-0 mt-2 w-72 rounded-2xl border border-white/10 bg-navy-800 p-4 shadow-2xl shadow-black/60">
                 <p className="text-xs font-semibold text-white">
                   {apartment?.name || 'My Apartment'}
                 </p>
@@ -76,7 +91,7 @@ export function DashboardNavbar({ apartment, activeTab, onTabChange, onNewTask, 
                 <button
                   type="button"
                   onClick={handleCopyCode}
-                  className="mt-3 flex w-full items-center justify-between rounded-xl border border-white/10 bg-navy-900/70 px-3 py-2 text-xs font-mono text-white hover:border-white/25 transition-colors"
+                  className="mt-3 flex w-full items-center justify-between rounded-xl border border-white/10 bg-navy-900/70 px-3 py-2 text-xs font-mono text-white transition-colors hover:border-white/25"
                 >
                   <span>{apartment?.code}</span>
                   {copied ? (
@@ -88,31 +103,124 @@ export function DashboardNavbar({ apartment, activeTab, onTabChange, onNewTask, 
 
                 {apartment?.members?.length > 0 && (
                   <div className="mt-3 border-t border-white/10 pt-3">
-                    <div className="mb-1.5 flex items-center gap-1.5 text-[11px] text-white/50">
-                      <Users className="h-3 w-3" />
+                    <div className="mb-2 flex items-center gap-1.5 text-[11px] text-white/50">
+                      <Users className="h-3 w-3" aria-hidden="true" />
                       <span>Roommates ({apartment.members.length})</span>
                     </div>
-                    <div className="flex flex-wrap gap-1.5">
-                      {apartment.members.map((m, idx) => (
-                        <span
-                          key={m._id || idx}
-                          className="rounded-full bg-white/5 px-2.5 py-0.5 text-[11px] text-white/80"
-                        >
-                          {m.name}
-                        </span>
-                      ))}
-                    </div>
+                    <ul className="space-y-1.5">
+                      {apartment.members.map((m, idx) => {
+                        const isMemberOwner = apartment.ownerId
+                          ? m.userId === apartment.ownerId
+                          : idx === 0;
+                        const isSelf =
+                          (m.userId && m.userId === user?.id) ||
+                          m.name?.toLowerCase() === user?.name?.toLowerCase();
+
+                        return (
+                          <li
+                            key={m._id || idx}
+                            className="flex items-center justify-between gap-2 rounded-lg bg-white/5 px-2.5 py-1.5"
+                          >
+                            <div className="flex min-w-0 items-center gap-2">
+                              <span
+                                style={{ backgroundColor: m.avatarColor || '#FF3366' }}
+                                className="h-2.5 w-2.5 shrink-0 rounded-full"
+                              />
+                              <span className="truncate text-xs font-medium text-white/90">
+                                {m.name}
+                              </span>
+                              {isMemberOwner && (
+                                <span className="shrink-0 rounded bg-brand-pink/20 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-brand-pink">
+                                  Owner
+                                </span>
+                              )}
+                            </div>
+
+                            {isOwner && !isSelf && m._id && (
+                              confirmRemoveId === m._id ? (
+                                <div className="flex shrink-0 items-center gap-1">
+                                  <button
+                                    type="button"
+                                    onClick={async () => {
+                                      await onRemoveMember?.(m._id);
+                                      setConfirmRemoveId(null);
+                                    }}
+                                    className="rounded bg-red-600 px-1.5 py-0.5 text-[10px] font-semibold text-white hover:bg-red-700"
+                                  >
+                                    Yes
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => setConfirmRemoveId(null)}
+                                    className="rounded bg-white/10 px-1.5 py-0.5 text-[10px] font-semibold text-white/70 hover:bg-white/20"
+                                  >
+                                    No
+                                  </button>
+                                </div>
+                              ) : (
+                                <button
+                                  type="button"
+                                  onClick={() => setConfirmRemoveId(m._id)}
+                                  aria-label={`Remove ${m.name}`}
+                                  title={`Remove ${m.name}`}
+                                  className="shrink-0 rounded p-1 text-white/45 transition-colors hover:bg-red-500/20 hover:text-red-400"
+                                >
+                                  <UserMinus className="h-3.5 w-3.5" aria-hidden="true" />
+                                </button>
+                              )
+                            )}
+                          </li>
+                        );
+                      })}
+                    </ul>
                   </div>
                 )}
 
-                <button
-                  type="button"
-                  onClick={handleLogout}
-                  className="mt-3 flex w-full items-center gap-2 rounded-lg border-t border-white/10 pt-3 text-xs font-medium text-brand-pink hover:text-brand-pink/80"
-                >
-                  <LogOut className="h-3.5 w-3.5" />
-                  Sign Out
-                </button>
+                {/* Leave Apartment */}
+                <div className="mt-3 border-t border-white/10 pt-3">
+                  {confirmLeave ? (
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[11px] font-semibold text-red-300">
+                        Leave apartment?
+                      </span>
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          disabled={isLeaving}
+                          onClick={async () => {
+                            setIsLeaving(true);
+                            try {
+                              await onLeaveApartment?.();
+                              setMenuOpen(false);
+                            } finally {
+                              setIsLeaving(false);
+                              setConfirmLeave(false);
+                            }
+                          }}
+                          className="rounded-lg bg-red-600 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-red-700 disabled:opacity-50"
+                        >
+                          {isLeaving ? 'Leaving…' : 'Yes'}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setConfirmLeave(false)}
+                          className="rounded-lg bg-white/10 px-2.5 py-1 text-[11px] font-semibold text-white/75 hover:bg-white/20"
+                        >
+                          Cancel
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setConfirmLeave(true)}
+                      className="flex w-full items-center gap-2 rounded-lg text-xs font-medium text-red-400 transition-colors hover:text-red-300"
+                    >
+                      <DoorOpen className="h-3.5 w-3.5" aria-hidden="true" />
+                      Leave Apartment
+                    </button>
+                  )}
+                </div>
               </div>
             )}
           </div>
@@ -154,8 +262,19 @@ export function DashboardNavbar({ apartment, activeTab, onTabChange, onNewTask, 
             onClick={onNewTask}
             className="inline-flex items-center gap-1.5 rounded-lg bg-white px-3.5 py-2 text-xs font-semibold text-navy-900 transition-[background-color,transform] hover:bg-white/90 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-pink"
           >
-            <Plus className="h-4 w-4 stroke-[2.5]" />
+            <Plus className="h-4 w-4 stroke-[2.5]" aria-hidden="true" />
             <span>New Task</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleLogout}
+            aria-label="Sign Out"
+            title="Sign Out"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/5 px-3 py-2 text-xs font-semibold text-white/80 transition-colors hover:border-brand-pink/40 hover:bg-brand-pink/15 hover:text-brand-pink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-pink"
+          >
+            <LogOut className="h-4 w-4" aria-hidden="true" />
+            <span className="hidden sm:inline">Sign Out</span>
           </button>
         </div>
       </div>

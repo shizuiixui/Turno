@@ -11,6 +11,11 @@ const memberSchema = new mongoose.Schema(
       type: String,
       default: '#F472B6',
     },
+    userId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      default: null,
+    },
   },
   { _id: true }
 );
@@ -28,6 +33,11 @@ const apartmentSchema = new mongoose.Schema(
       unique: true,
       uppercase: true,
       trim: true,
+    },
+    ownerId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      default: null,
     },
     members: {
       type: [memberSchema],

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { AlertCircle, CheckCircle2, Loader2, RefreshCw } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { apartmentAPI, choreAPI, noteAPI, supplyAPI } from '../services/api';
@@ -32,7 +33,8 @@ function sortByDueDate(list) {
 }
 
 export function DashboardPage() {
-  const { user } = useAuth();
+  const { user, updateUser } = useAuth();
+  const navigate = useNavigate();
   const apartmentId = user?.apartmentId;
 
   const [apartment, setApartment] = useState(null);
@@ -224,6 +226,28 @@ export function DashboardPage() {
     }
   };
 
+  // Apartment Member Handlers
+  const handleRemoveMember = async (memberId) => {
+    try {
+      const res = await apartmentAPI.removeMember(apartmentId, memberId);
+      setApartment(res.data || null);
+      setReloadKey((k) => k + 1);
+      showToast('Roommate removed from apartment.');
+    } catch (err) {
+      showToast(err.message || 'Failed to remove member.', 'error');
+    }
+  };
+
+  const handleLeaveApartment = async () => {
+    try {
+      await apartmentAPI.leave(apartmentId);
+      updateUser({ apartmentId: null });
+      navigate('/onboarding', { replace: true });
+    } catch (err) {
+      showToast(err.message || 'Failed to leave apartment.', 'error');
+    }
+  };
+
   const members = apartment?.members || [];
 
   return (
@@ -234,6 +258,8 @@ export function DashboardPage() {
         onTabChange={handleTabChange}
         onNewTask={() => setIsNewTaskOpen(true)}
         onOpenProfile={() => setIsProfileOpen(true)}
+        onRemoveMember={handleRemoveMember}
+        onLeaveApartment={handleLeaveApartment}
       />
 
       {/* Mobile Section Tabs */}
