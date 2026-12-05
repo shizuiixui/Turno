@@ -10,6 +10,7 @@ import { FridgeBoard } from '../components/dashboard/FridgeBoard';
 import { NewTaskModal } from '../components/dashboard/NewTaskModal';
 import { RestockRadarView } from '../components/dashboard/RestockRadarView';
 import { FridgeBoardView } from '../components/dashboard/FridgeBoardView';
+import { ProfileModal } from '../components/dashboard/ProfileModal';
 
 function formatPriorityDueLabel(dateStr) {
   if (!dateStr) return 'Due Today';
@@ -44,6 +45,7 @@ export function DashboardPage() {
   const [reloadKey, setReloadKey] = useState(0);
   const [activeTab, setActiveTab] = useState('chores');
   const [isNewTaskOpen, setIsNewTaskOpen] = useState(false);
+  const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [completingId, setCompletingId] = useState(null);
   const [toast, setToast] = useState(null);
 
@@ -231,6 +233,7 @@ export function DashboardPage() {
         activeTab={activeTab}
         onTabChange={handleTabChange}
         onNewTask={() => setIsNewTaskOpen(true)}
+        onOpenProfile={() => setIsProfileOpen(true)}
       />
 
       {/* Mobile Section Tabs */}
@@ -338,6 +341,18 @@ export function DashboardPage() {
           onClose={() => setIsNewTaskOpen(false)}
           members={members}
           onCreate={handleCreateChore}
+        />
+      )}
+
+      {/* Profile Settings Modal */}
+      {isProfileOpen && (
+        <ProfileModal
+          onClose={() => setIsProfileOpen(false)}
+          onProfileSaved={() => {
+            setReloadKey((k) => k + 1);
+            showToast('Profile updated!');
+          }}
+          onPasswordSaved={() => showToast('Password updated!')}
         />
       )}
 

@@ -1,5 +1,3 @@
-import { updateProfile } from "../../../server/controllers/authController";
-
 const API_BASE = import.meta.env.VITE_API_URL || '/api';
 
 async function request(endpoint, options = {}) {

@@ -10,7 +10,7 @@ const TABS = [
   { id: 'fridge', label: 'Fridge Board' },
 ];
 
-export function DashboardNavbar({ apartment, activeTab, onTabChange, onNewTask }) {
+export function DashboardNavbar({ apartment, activeTab, onTabChange, onNewTask, onOpenProfile }) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
 
@@ -138,13 +138,16 @@ export function DashboardNavbar({ apartment, activeTab, onTabChange, onNewTask }
 
         {/* Right: Avatar + New Task Button */}
         <div className="flex items-center gap-3">
-          <div
-            title={user?.name}
+          <button
+            type="button"
+            onClick={onOpenProfile}
+            title={`${user?.name || 'Profile'} — Edit profile`}
+            aria-label="Open profile settings"
             style={{ backgroundColor: user?.avatarColor || '#FF3366' }}
-            className="flex h-9 w-9 items-center justify-center rounded-full text-sm font-bold text-white ring-2 ring-white/15"
+            className="flex h-9 w-9 items-center justify-center rounded-full text-sm font-bold text-white ring-2 ring-white/15 transition-transform hover:scale-105 hover:ring-white/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-pink"
           >
             {initial}
-          </div>
+          </button>
 
           <button
             type="button"
