@@ -1,3 +1,5 @@
+import { updateProfile } from "../../../server/controllers/authController";
+
 const API_BASE = import.meta.env.VITE_API_URL || '/api';
 
 async function request(endpoint, options = {}) {
@@ -32,22 +34,34 @@ export const authAPI = {
             method: 'POST',
             body: JSON.stringify(payload),
         }),
-    
+
     verifyOTP: (payload) =>
         request('/auth/verify-otp', {
             method: 'POST',
             body: JSON.stringify(payload),
         }),
-    
+
     resendOTP: (payload) =>
         request('/auth/resend-otp', {
             method: 'POST',
             body: JSON.stringify(payload),
         }),
-    
+
     login: (payload) =>
         request('/auth/login', {
             method: 'POST',
+            body: JSON.stringify(payload),
+        }),
+        
+    updateProfile: (payload) =>
+        request('/auth/profile', {
+            method: 'PUT',
+            body: JSON.stringify(payload),
+        }),
+
+    changePassword: (payload) =>
+        request('/auth/password', {
+            method: 'PUT',
             body: JSON.stringify(payload),
         }),
 };
@@ -59,13 +73,13 @@ export const apartmentAPI = {
             body: JSON.stringify(payload),
         }),
 
-        join: (payload) =>
-            request('/apartments/join', {
-                method: 'POST',
-                body: JSON.stringify(payload),
-            }),
+    join: (payload) =>
+        request('/apartments/join', {
+            method: 'POST',
+            body: JSON.stringify(payload),
+        }),
 
-            getById: (id) => request(`/apartments/${id}`),
+    getById: (id) => request(`/apartments/${id}`),
 };
 
 export const choreAPI = {
@@ -130,13 +144,13 @@ export const noteAPI = {
             method: 'POST',
             body: JSON.stringify(payload),
         }),
-    
+
     update: (id, payload) =>
         request(`/notes/${id}`, {
             method: 'PUT',
             body: JSON.stringify(payload),
         }),
-    
+
     remove: (id) =>
         request(`/notes/${id}`, {
             method: 'DELETE',
