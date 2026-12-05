@@ -224,7 +224,7 @@ export function RestockRadarView({ supplies = [], onAdd, onCycleStatus, onDelete
                       onClick={() => setConfirmDeleteId(item._id)}
                       aria-label={`Remove ${item.name}`}
                       title="Remove item"
-                      className="rounded-lg p-1.5 text-black opacity-0 transition-[opacity,background-color,color] hover:bg-red-50 hover:text-red-500 focus-visible:opacity-100 group-hover:opacity-100"
+                      className="rounded-lg p-1.5 text-slate-500 transition-[background-color,color] hover:bg-red-50 hover:text-red-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400"
                     >
                       <Trash2 className="h-4 w-4" aria-hidden="true" />
                     </button>

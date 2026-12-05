@@ -103,7 +103,7 @@ export function FridgeBoard({ notes = [], onAdd, onDelete }) {
                 onClick={() => onDelete(note._id)}
                 aria-label='Remove pinned note'
                 title="Remove note"
-                className="absolute right-3.5 top-3.5 rounded-lg p-1.5 text-amber-900/40 opacity-0 transition-[opacity,background-color,color] hover:bg-amber-900/10 hover:text-red-700 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600 group-hover:opacity-100"
+                className="absolute right-3.5 top-3.5 rounded-lg p-1.5 text-navy-900/55 transition-[background-color,color] hover:bg-black/10 hover:text-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600"
               >
                 <Trash2 className="h-3.5 w-3.5" />
               </button>

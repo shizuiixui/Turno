@@ -167,7 +167,7 @@ export function ChoresList({ chores = [], members = [], onComplete, onDelete, co
                     onClick={() => onDelete(chore._id)}
                     aria-label={`Delete${chore.title}`}
                     title="Delete chore"
-                    className="rounded-lg p-1.5 text-slate-300 opacity-0 transition-[opacity,background-color,color] hover:bg-red-50 hover:text-red-500 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400 group-hover:opacity-100"
+                    className="rounded-lg p-1.5 text-slate-400 transition-[background-color,color] hover:bg-red-50 hover:text-red-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400"
                   >
                     <Trash2 className="h-4 w-4" />
                   </button>
