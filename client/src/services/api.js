@@ -1,3 +1,5 @@
+import { resetPassword } from "../../../server/controllers/authController";
+
 const API_BASE = import.meta.env.VITE_API_URL || '/api';
 
 async function request(endpoint, options = {}) {
@@ -50,7 +52,7 @@ export const authAPI = {
             method: 'POST',
             body: JSON.stringify(payload),
         }),
-        
+
     updateProfile: (payload) =>
         request('/auth/profile', {
             method: 'PUT',
@@ -60,6 +62,18 @@ export const authAPI = {
     changePassword: (payload) =>
         request('/auth/password', {
             method: 'PUT',
+            body: JSON.stringify(payload),
+        }),
+
+    forgotPassword: (payload) =>
+        request('/auth/forgot-password', {
+            method: "POST",
+            body: JSON.stringify(payload),
+        }),
+
+    resetPassword: (payload) =>
+        request('auth/reset-password', {
+            method: "POST",
             body: JSON.stringify(payload),
         }),
 };
