@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { startTransition, useState, ViewTransition } from 'react';
 import { Check, Loader2, Trash2, Pencil } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 
@@ -70,7 +70,7 @@ export function ChoresList({ chores = [], members = [], onComplete, onEdit, onDe
         <div className="flex flex-wrap items-center gap-4 text-xs">
           <button
             type="button"
-            onClick={() => setFilter('all')}
+            onClick={() => startTransition(() => setFilter('all'))}
             className={`transition-colors ${
               filter === 'all' ? 'font-semibold text-white' : 'text-white/50 hover:text-white/80'
             }`}
@@ -80,7 +80,7 @@ export function ChoresList({ chores = [], members = [], onComplete, onEdit, onDe
 
           <button
             type="button"
-            onClick={() => setFilter('mine')}
+            onClick={() => startTransition(() => setFilter('mine'))}
             className={`transition-colors ${
               filter === 'mine' ? 'font-semibold text-white' : 'text-white/50 hover:text-white/80'
             }`}
@@ -96,7 +96,7 @@ export function ChoresList({ chores = [], members = [], onComplete, onEdit, onDe
               <button
                 key={m._id || m.name}
                 type="button"
-                onClick={() => setFilter(m.name)}
+                onClick={() => startTransition(() => setFilter(m.name))}
                 className={`transition-colors ${
                   filter === m.name
                     ? 'font-semibold text-white'
@@ -130,10 +130,10 @@ export function ChoresList({ chores = [], members = [], onComplete, onEdit, onDe
               : null;
 
             return (
-              <div
-                key={chore._id}
-                className="group flex items-center justify-between gap-4 rounded-2xl bg-white px-4 py-4 text-navy-900 shadow-sm transition-transform duration-150 hover:-translate-y-0.5"
-              >
+              <ViewTransition key={chore._id}>
+                <div
+                  className="group flex items-center justify-between gap-4 rounded-2xl bg-white px-4 py-4 text-navy-900 shadow-sm transition-transform duration-150 hover:-translate-y-0.5"
+                >
                 {/* Left: Completion Circle + Title & Meta */}
                 <div className="flex min-w-0 items-center gap-3.5">
                   <button
@@ -233,6 +233,7 @@ export function ChoresList({ chores = [], members = [], onComplete, onEdit, onDe
                   )}
                 </div>
               </div>
+              </ViewTransition>
             );
           })}
         </div>

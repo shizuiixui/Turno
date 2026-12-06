@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { startTransition, useCallback, useEffect, useMemo, useRef, useState, ViewTransition } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AlertCircle, CheckCircle2, Loader2, RefreshCw } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
@@ -61,8 +61,10 @@ export function DashboardPage() {
 
   const showToast = useCallback((message, type = 'success') => {
     if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
-    setToast({ message, type });
-    toastTimerRef.current = setTimeout(() => setToast(null), 3200);
+    startTransition(() => setToast({ message, type }));
+    toastTimerRef.current = setTimeout(() => {
+      startTransition(() => setToast(null));
+    }, 3200);
   }, []);
 
   useEffect(() => {
@@ -126,16 +128,6 @@ export function DashboardPage() {
     return () => document.removeEventListener('visibilitychange', handleVisibilityChange);
   }, []);
 
-  useEffect(() => {
-    const handleVisibilityChange = () => {
-      if (document.visibilityState === 'visible') {
-        setReloadKey((k) => k + 1);
-      }
-    };
-    document.addEventListener('visibilitychange', handleVisibilityChange);
-    return () => document.removeEventListener('visibilitychange', handleVisibilityChange);
-  }, []);
-
   const handleRetry = () => {
     setIsLoading(true);
     setError('');
@@ -143,8 +135,8 @@ export function DashboardPage() {
   };
 
   const handleTabChange = (tabId) => {
-    setActiveTab(tabId);
-    window.scrollTo({ top: 0, behavior: 'smooth'});
+    startTransition(() => setActiveTab(tabId));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   
@@ -185,9 +177,11 @@ export function DashboardPage() {
         completedBy: user?.name || 'Roommate',
       });
       const updated = res.data;
-      setChores((prev) =>
-        sortByDueDate(prev.map((c) => (c._id === choreId ? updated : c)))
-      );
+      startTransition(() => {
+        setChores((prev) =>
+          sortByDueDate(prev.map((c) => (c._id === choreId ? updated : c)))
+        );
+      });
       showToast(`Nice! Passed "${updated.title}" to ${updated.currentAssignee}.`);
     } catch (err) {
       showToast(err.message || 'Failed to complete chore.', 'error');
@@ -354,59 +348,64 @@ export function DashboardPage() {
               Try Again
             </button>
           </div>
-        ) : activeTab === 'restock' ? (
-          <RestockRadarView
-            supplies={supplies}
-            onAdd={handleAddSupply}
-            onCycleStatus={handleCycleSupplyStatus}
-            onDelete={handleDeleteSupply}
-          />
-        ) : activeTab === 'fridge' ? (
-          <FridgeBoardView
-            notes={notes}
-            onAdd={handleAddNote}
-            onDelete={handleDeleteNote}
-          />
         ) : (
-          <div className="space-y-8">
-            {/* Top: Today's Priority Banner */}
-            <PriorityBanner
-              chore={priorityChore}
-              members={members}
-              onComplete={handleCompleteChore}
-              isCompleting={Boolean(priorityChore && completingId === priorityChore._id)}
-            />
-
-            {/* Main 2-Column Hub */}
-            <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-              {/* Left: Upcoming Chores */}
-              <div className="lg:col-span-7 xl:col-span-8">
-                <ChoresList
-                  chores={chores}
+          <ViewTransition key={activeTab} enter="fade-in" exit="fade-out" default="none">
+            {activeTab === 'restock' ? (
+              <RestockRadarView
+                supplies={supplies}
+                onAdd={handleAddSupply}
+                onCycleStatus={handleCycleSupplyStatus}
+                onDelete={handleDeleteSupply}
+              />
+            ) : activeTab === 'fridge' ? (
+              <FridgeBoardView
+                notes={notes}
+                onAdd={handleAddNote}
+                onDelete={handleDeleteNote}
+              />
+            ) : (
+              <div className="space-y-8">
+                {/* Top: Today's Priority Banner */}
+                <PriorityBanner
+                  chore={priorityChore}
                   members={members}
                   onComplete={handleCompleteChore}
-                  onEdit={setEditingChore}
-                  onDelete={handleDeleteChore}
-                  completingId={completingId}
+                  isCompleting={Boolean(priorityChore && completingId === priorityChore._id)}
                 />
+
+                {/* Main 2-Column Hub */}
+                <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+                  {/* Left: Upcoming Chores */}
+                  <div className="lg:col-span-7 xl:col-span-8">
+                    <ChoresList
+                      chores={chores}
+                      members={members}
+                      onComplete={handleCompleteChore}
+                      onEdit={setEditingChore}
+                      onDelete={handleDeleteChore}
+                      completingId={completingId}
+                    />
+                  </div>
+
+                  {/* Right: Restock Radar + Fridge Board */}
+                  <div className="space-y-8 lg:col-span-5 xl:col-span-4">
+                    <RestockRadar
+                      supplies={supplies}
+                      onAdd={handleAddSupply}
+                      onCycleStatus={handleCycleSupplyStatus}
+                      onDelete={handleDeleteSupply}
+                    />
+
+                    <FridgeBoard
+                      notes={notes}
+                      onAdd={handleAddNote}
+                      onDelete={handleDeleteNote}
+                    />
+                  </div>
+                </div>
               </div>
-
-              {/* Right: Restock Radar + Fridge Board */}
-              <div className="space-y-8 lg:col-span-5 xl:col-span-4">
-                <RestockRadar
-                  supplies={supplies}
-                  onAdd={handleAddSupply}
-                  onCycleStatus={handleCycleSupplyStatus}
-                  onDelete={handleDeleteSupply}
-                />
-
-                <FridgeBoard
-                  notes={notes}
-                  onAdd={handleAddNote}
-                  onDelete={handleDeleteNote}
-                />              </div>
-            </div>
-          </div>
+            )}
+          </ViewTransition>
         )}
       </main>
 
@@ -439,22 +438,24 @@ export function DashboardPage() {
 
       {/* Feedback Toast */}
       {toast && (
-        <div
-          role="status"
-          aria-live='polite'
-          className={`fixed top-20 right-5 z-50 flex items-center gap-2.5 rounded-xl border px-4 py-3 text-xs font-semibold shadow-2xl shadow-black/50 ${
-            toast.type === 'error'
-              ? 'border-red-500/30 bg-red-950/95 text-red-100'
-              : 'border-brand-green/30 bg-navy-800/95 text-white'
-          }`}
-        >
-          {toast.type === 'error' ? (
-            <AlertCircle className="h-4 w-4 shrink-0 text-red-400" />
-          ) : (
-            <CheckCircle2 className="h-4 w-4 shrink-0 text-brand-green" />
-          )}
-          <span>{toast.message}</span>
-        </div>
+        <ViewTransition enter="toast-in" exit="toast-out" default="none">
+          <div
+            role="status"
+            aria-live="polite"
+            className={`fixed top-20 right-5 z-50 flex items-center gap-2.5 rounded-xl border px-4 py-3 text-xs font-semibold shadow-2xl shadow-black/50 ${
+              toast.type === 'error'
+                ? 'border-red-500/30 bg-red-950/95 text-red-100'
+                : 'border-brand-green/30 bg-navy-800/95 text-white'
+            }`}
+          >
+            {toast.type === 'error' ? (
+              <AlertCircle className="h-4 w-4 shrink-0 text-red-400" />
+            ) : (
+              <CheckCircle2 className="h-4 w-4 shrink-0 text-brand-green" />
+            )}
+            <span>{toast.message}</span>
+          </div>
+        </ViewTransition>
       )}
     </div>
   );

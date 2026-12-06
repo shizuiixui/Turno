@@ -47,3 +47,56 @@
     scrollbar-color: #4F6392 #070B19;
   }
 }
+
+/* ==========================================================================
+   React View Transitions
+   ========================================================================== */
+:root {
+  --vt-exit: 140ms;
+  --vt-enter: 200ms;
+  --vt-move: 320ms;
+}
+
+@keyframes vt-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes vt-slide-y {
+  from { transform: translateY(8px); }
+  to { transform: translateY(0); }
+}
+
+::view-transition-old(.fade-out) {
+  animation: var(--vt-exit) ease-in both vt-fade reverse;
+}
+
+::view-transition-new(.fade-in) {
+  animation: var(--vt-enter) ease-out var(--vt-exit) both vt-fade;
+}
+
+::view-transition-old(.toast-out) {
+  animation:
+    var(--vt-exit) ease-in both vt-fade reverse,
+    var(--vt-exit) ease-in both vt-slide-y reverse;
+}
+
+::view-transition-new(.toast-in) {
+  animation:
+    var(--vt-enter) ease-out both vt-fade,
+    var(--vt-enter) ease-out both vt-slide-y;
+}
+
+::view-transition-group(*) {
+  animation-duration: var(--vt-move);
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+  }
+}

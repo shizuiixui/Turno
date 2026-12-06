@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { startTransition, useState, ViewTransition } from 'react';
 import { Plus, X, Trash2, Loader2, ChevronDown, PackageCheck } from 'lucide-react';
 
 const STATUS_STYLES = {
@@ -146,7 +146,7 @@ export function RestockRadarView({ supplies = [], onAdd, onCycleStatus, onDelete
           <button
             key={f.id}
             type="button"
-            onClick={() => setFilter(f.id)}
+            onClick={() => startTransition(() => setFilter(f.id))}
             className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-pink ${
               filter === f.id
                 ? 'bg-white text-navy-900'
@@ -169,10 +169,10 @@ export function RestockRadarView({ supplies = [], onAdd, onCycleStatus, onDelete
           {filtered.map((item) => {
             const cfg = STATUS_STYLES[item.status] || STATUS_STYLES.in_stock;
             return (
-              <div
-                key={item._id}
-                className="group flex items-center justify-between gap-4 rounded-2xl bg-white px-5 py-4 text-navy-900 shadow-sm"
-              >
+              <ViewTransition key={item._id}>
+                <div
+                  className="group flex items-center justify-between gap-4 rounded-2xl bg-white px-5 py-4 text-navy-900 shadow-sm"
+                >
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
                     <h3 className="truncate text-sm font-bold text-navy-900">{item.name}</h3>
@@ -231,6 +231,7 @@ export function RestockRadarView({ supplies = [], onAdd, onCycleStatus, onDelete
                   )}
                 </div>
               </div>
+              </ViewTransition>
             );
           })}
         </div>
