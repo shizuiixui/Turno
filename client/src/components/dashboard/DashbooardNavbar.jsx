@@ -21,15 +21,20 @@ export function DashboardNavbar({
 }) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
-
   const [menuOpen, setMenuOpen] = useState(false);
   const [copied, setCopied] = useState(false);
-  const [confirmRemoveId, setConfirmRemoveId] = useState(null);
+  const [memberToRemove, setMemberToRemove] = useState(null);
+  const [isRemoving, setIsRemoving] = useState(false);
   const [confirmLeave, setConfirmLeave] = useState(false);
   const [isLeaving, setIsLeaving] = useState(false);
-  const [ confirmSignOut, setConfirmSignOut ] = useState(false);
-  const [ shakeSignOut, setShakeSignOut ] = useState(false);
+  const [confirmSignOut, setConfirmSignOut] = useState(false);
+  const [modalShake, setModalShake] = useState(false);
   const menuRef = useRef(null);
+
+  const triggerShake = () => {
+    setModalShake(true);
+    setTimeout(() => setModalShake(false), 300);
+  };
 
   const isOwner = apartment?.ownerId
     ? apartment.ownerId === user?.id
@@ -140,37 +145,18 @@ export function DashboardNavbar({
                             </div>
 
                             {isOwner && !isSelf && m._id && (
-                              confirmRemoveId === m._id ? (
-                                <div className="flex shrink-0 items-center gap-1">
-                                  <button
-                                    type="button"
-                                    onClick={async () => {
-                                      await onRemoveMember?.(m._id);
-                                      setConfirmRemoveId(null);
-                                    }}
-                                    className="rounded bg-red-600 px-1.5 py-0.5 text-[10px] font-semibold text-white hover:bg-red-700"
-                                  >
-                                    Yes
-                                  </button>
-                                  <button
-                                    type="button"
-                                    onClick={() => setConfirmRemoveId(null)}
-                                    className="rounded bg-white/10 px-1.5 py-0.5 text-[10px] font-semibold text-white/70 hover:bg-white/20"
-                                  >
-                                    No
-                                  </button>
-                                </div>
-                              ) : (
-                                <button
-                                  type="button"
-                                  onClick={() => setConfirmRemoveId(m._id)}
-                                  aria-label={`Remove ${m.name}`}
-                                  title={`Remove ${m.name}`}
-                                  className="shrink-0 rounded p-1 text-white/45 transition-colors hover:bg-red-500/20 hover:text-red-400"
-                                >
-                                  <UserMinus className="h-3.5 w-3.5" aria-hidden="true" />
-                                </button>
-                              )
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setMenuOpen(false);
+                                  setMemberToRemove(m);
+                                }}
+                                aria-label={`Remove ${m.name}`}
+                                title={`Remove ${m.name}`}
+                                className="shrink-0 rounded p-1 text-white/45 transition-colors hover:bg-red-500/20 hover:text-red-400"
+                              >
+                                <UserMinus className="h-3.5 w-3.5" aria-hidden="true" />
+                              </button>
                             )}
                           </li>
                         );
@@ -281,15 +267,12 @@ export function DashboardNavbar({
         </div>
       </div>
     </header>
-          {confirmSignOut && (
+      {confirmSignOut && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           {/* Backdrop */}
           <div
             className="fixed inset-0 bg-navy-900/80 backdrop-blur-md"
-            onClick={() => {
-              setShakeSignOut(true);
-              setTimeout(() => setShakeSignOut(false), 300);
-            }}
+            onClick={triggerShake}
             aria-hidden="true"
           />
 
@@ -299,7 +282,7 @@ export function DashboardNavbar({
             aria-modal="true"
             aria-labelledby="signout-modal-title"
             className={`relative w-full max-w-sm rounded-2xl border border-white/10 bg-navy-800 p-6 shadow-2xl shadow-black/60 transition-transform duration-150 ${
-              shakeSignOut ? 'scale-[1.02]' : 'scale-100'
+              modalShake ? 'scale-[1.02]' : 'scale-100'
             }`}
           >
             <div className="flex items-center gap-3">
@@ -333,6 +316,130 @@ export function DashboardNavbar({
                 className="rounded-xl bg-brand-pink px-4 py-2 text-xs font-semibold text-white transition-[background-color,transform] hover:bg-brand-pink/90 active:scale-[0.98]"
               >
                 Sign Out
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Remove Member Confirmation Modal */}
+      {memberToRemove && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div
+            className="fixed inset-0 bg-navy-900/80 backdrop-blur-md"
+            onClick={triggerShake}
+            aria-hidden="true"
+          />
+
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="remove-member-title"
+            className={`relative w-full max-w-sm rounded-2xl border border-white/10 bg-navy-800 p-6 shadow-2xl shadow-black/60 transition-transform duration-150 ${
+              modalShake ? 'scale-[1.02]' : 'scale-100'
+            }`}
+          >
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-red-500/15 text-red-400">
+                <UserMinus className="h-5 w-5" aria-hidden="true" />
+              </div>
+              <div>
+                <h2 id="remove-member-title" className="text-base font-bold text-white">
+                  Remove {memberToRemove.name}?
+                </h2>
+                <p className="mt-0.5 text-xs text-white/60">
+                  They&apos;ll lose access to this apartment and be removed from chore rotations.
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-6 flex items-center justify-end gap-2.5">
+              <button
+                type="button"
+                disabled={isRemoving}
+                onClick={() => setMemberToRemove(null)}
+                className="rounded-xl border border-white/10 px-4 py-2 text-xs font-semibold text-white/75 transition-colors hover:bg-white/5 hover:text-white disabled:opacity-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={isRemoving}
+                onClick={async () => {
+                  setIsRemoving(true);
+                  try {
+                    await onRemoveMember?.(memberToRemove._id);
+                    setMemberToRemove(null);
+                  } finally {
+                    setIsRemoving(false);
+                  }
+                }}
+                className="rounded-xl bg-red-600 px-4 py-2 text-xs font-semibold text-white transition-[background-color,transform] hover:bg-red-700 active:scale-[0.98] disabled:opacity-50"
+              >
+                {isRemoving ? 'Removing…' : 'Remove Member'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Leave Apartment Confirmation Modal */}
+      {confirmLeave && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div
+            className="fixed inset-0 bg-navy-900/80 backdrop-blur-md"
+            onClick={triggerShake}
+            aria-hidden="true"
+          />
+
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="leave-apt-title"
+            className={`relative w-full max-w-sm rounded-2xl border border-white/10 bg-navy-800 p-6 shadow-2xl shadow-black/60 transition-transform duration-150 ${
+              modalShake ? 'scale-[1.02]' : 'scale-100'
+            }`}
+          >
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-red-500/15 text-red-400">
+                <DoorOpen className="h-5 w-5" aria-hidden="true" />
+              </div>
+              <div>
+                <h2 id="leave-apt-title" className="text-base font-bold text-white">
+                  Leave {apartment?.name || 'this apartment'}?
+                </h2>
+                <p className="mt-0.5 text-xs text-white/60">
+                  {isOwner
+                    ? 'You are the owner. Leaving will transfer ownership to the next roommate.'
+                    : 'You will be removed from all chore rotations and need an invite code to rejoin.'}
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-6 flex items-center justify-end gap-2.5">
+              <button
+                type="button"
+                disabled={isLeaving}
+                onClick={() => setConfirmLeave(false)}
+                className="rounded-xl border border-white/10 px-4 py-2 text-xs font-semibold text-white/75 transition-colors hover:bg-white/5 hover:text-white disabled:opacity-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={isLeaving}
+                onClick={async () => {
+                  setIsLeaving(true);
+                  try {
+                    await onLeaveApartment?.();
+                    setConfirmLeave(false);
+                  } finally {
+                    setIsLeaving(false);
+                  }
+                }}
+                className="rounded-xl bg-red-600 px-4 py-2 text-xs font-semibold text-white transition-[background-color,transform] hover:bg-red-700 active:scale-[0.98] disabled:opacity-50"
+              >
+                {isLeaving ? 'Leaving…' : 'Leave Apartment'}
               </button>
             </div>
           </div>
