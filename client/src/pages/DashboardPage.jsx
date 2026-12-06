@@ -442,7 +442,7 @@ export function DashboardPage() {
         <div
           role="status"
           aria-live='polite'
-          className={`fixed bottom-5 right-5 z-50 flex items-center gap-2.5 rounded-xl border px-4 py-3 text-xs font-semibold shadow-2xl shadow-black/50 ${
+          className={`fixed top-20 right-5 z-50 flex items-center gap-2.5 rounded-xl border px-4 py-3 text-xs font-semibold shadow-2xl shadow-black/50 ${
             toast.type === 'error'
               ? 'border-red-500/30 bg-red-950/95 text-red-100'
               : 'border-brand-green/30 bg-navy-800/95 text-white'
