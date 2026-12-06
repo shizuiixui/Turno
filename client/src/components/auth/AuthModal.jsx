@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, ViewTransition } from "react";
 import { X } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { LoginForm } from './LoginForm';
@@ -52,10 +52,12 @@ export function AuthModal() {
                     <X className="h-5 w-5" />
                 </button>
 
-                {authModalMode === 'login' && <LoginForm />}
-                {authModalMode === 'register' && <RegisterForm />}
-                {authModalMode === 'verify-otp' && <VerifyOtpForm />}
-                {authModalMode === 'forgot-password' && <ForgotPasswordForm />}
+                <ViewTransition key={authModalMode} enter="fade-in" exit="fade-out" default="none">
+                    {authModalMode === 'login' && <LoginForm />}
+                    {authModalMode === 'register' && <RegisterForm />}
+                    {authModalMode === 'verify-otp' && <VerifyOtpForm />}
+                    {authModalMode === 'forgot-password' && <ForgotPasswordForm />}
+                </ViewTransition>
             </div>
         </div>
     );

@@ -1,4 +1,4 @@
-import { createContext, useContext, useState } from "react";
+import { createContext, startTransition, useContext, useState } from "react";
 import { authAPI } from '../services/api';
 
 const AuthContext = createContext(null);
@@ -18,11 +18,15 @@ export function AuthProvider({ children }) {
 
     // Modal controls
     const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
-    const [authModalMode, setAuthModalMode] = useState('login');
+    const [authModalMode, setAuthModalModeState] = useState('login');
     const [authEmail, setAuthEmail] = useState('');
 
+    const setAuthModalMode = (mode) => {
+        startTransition(() => setAuthModalModeState(mode));
+    };
+
     const openAuthModal = (mode = 'login', email = '') => {
-        setAuthModalMode(mode);
+        setAuthModalModeState(mode);
         if (email) setAuthEmail(email);
         setIsAuthModalOpen(true);
     };
