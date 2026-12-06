@@ -124,7 +124,7 @@ export function ChoresList({ chores = [], members = [], onComplete, onDelete, co
                     onClick={() => onComplete(chore._id)}
                     aria-label={`Mark${chore.title} as done`}
                     title="Mark done & pass the baton"
-                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#D9D9D9] text-transparent transition-[background-color,color,transform] hover:bg-brand-green hover:text-white focus-visible:bg-brand-green focus-visible:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green/50 active:scale-95 disabled:opacity-60"
+                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 border-slate-300 bg-slate-50 text-slate-300 transition-[background-color,border-color,color,transform] hover:border-brand-green hover:bg-brand-green hover:text-white focus-visible:border-brand-green focus-visible:bg-brand-green focus-visible:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green/50 active:scale-95 disabled:opacity-60"
                   >
                     {isCompleting ? (
                       <Loader2 className="h-4 w-4 animate-spin text-navy-900" />
