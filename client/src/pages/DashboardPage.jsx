@@ -33,7 +33,7 @@ function sortByDueDate(list) {
 }
 
 export function DashboardPage() {
-  const { user, updateUser } = useAuth();
+  const { user, updateUser, logout } = useAuth();
   const navigate = useNavigate();
   const apartmentId = user?.apartmentId;
 
@@ -52,6 +52,11 @@ export function DashboardPage() {
   const [toast, setToast] = useState(null);
 
   const toastTimerRef = useRef(null);
+
+  const authActionsRef = useRef({ logout, updateUser, navigate });
+  useEffect(() => {
+    authActionsRef.current = { logout, updateUser, navigate };
+  });
 
   const showToast = useCallback((message, type = 'success') => {
     if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
@@ -84,8 +89,21 @@ export function DashboardPage() {
         setNotes(notesRes.data || []);
         setError('');
       })
-      .catch((err) => {
+          .catch((err) => {
         if (cancelled) return;
+
+        if (err.status === 401) {
+          authActionsRef.current.logout();
+          authActionsRef.current.navigate('/', { replace: true });
+          return;
+        }
+
+        if (err.status === 403) {
+          authActionsRef.current.updateUser({ apartmentId: null });
+          authActionsRef.current.navigate('/onboarding', { replace: true });
+          return;
+        }
+
         setError(err.message || 'Could not load your apartment dashboard.');
       })
       .finally(() => {
