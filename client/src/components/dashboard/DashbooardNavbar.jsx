@@ -27,6 +27,8 @@ export function DashboardNavbar({
   const [confirmRemoveId, setConfirmRemoveId] = useState(null);
   const [confirmLeave, setConfirmLeave] = useState(false);
   const [isLeaving, setIsLeaving] = useState(false);
+  const [ confirmSignOut, setConfirmSignOut ] = useState(false);
+  const [ shakeSignOut, setShakeSignOut ] = useState(false);
   const menuRef = useRef(null);
 
   const isOwner = apartment?.ownerId
@@ -58,6 +60,7 @@ export function DashboardNavbar({
   const initial = user?.name?.charAt(0).toUpperCase() || 'T';
 
   return (
+    <>
     <header className="sticky top-0 z-40 border-b border-white/5 bg-navy-900/90 backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-6">
         {/* Left: Logo + Apartment Code Pill */}    
@@ -268,16 +271,73 @@ export function DashboardNavbar({
 
           <button
             type="button"
-            onClick={handleLogout}
-            aria-label="Sign Out"
-            title="Sign Out"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/5 px-3 py-2 text-xs font-semibold text-white/80 transition-colors hover:border-brand-pink/40 hover:bg-brand-pink/15 hover:text-brand-pink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-pink"
+            onClick={() => setConfirmSignOut(true)}
+            aria-label="Sign out"
+            title="Sign out"
+            className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-white/65 transition-colors hover:border-brand-pink/40 hover:bg-brand-pink/15 hover:text-brand-pink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-pink"
           >
             <LogOut className="h-4 w-4" aria-hidden="true" />
-            <span className="hidden sm:inline">Sign Out</span>
           </button>
         </div>
       </div>
     </header>
+          {confirmSignOut && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          {/* Backdrop */}
+          <div
+            className="fixed inset-0 bg-navy-900/80 backdrop-blur-md"
+            onClick={() => {
+              setShakeSignOut(true);
+              setTimeout(() => setShakeSignOut(false), 300);
+            }}
+            aria-hidden="true"
+          />
+
+          {/* Sign Out Modal Card */}
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="signout-modal-title"
+            className={`relative w-full max-w-sm rounded-2xl border border-white/10 bg-navy-800 p-6 shadow-2xl shadow-black/60 transition-transform duration-150 ${
+              shakeSignOut ? 'scale-[1.02]' : 'scale-100'
+            }`}
+          >
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-pink/15 text-brand-pink">
+                <LogOut className="h-5 w-5" aria-hidden="true" />
+              </div>
+              <div>
+                <h2 id="signout-modal-title" className="text-base font-bold text-white">
+                  Sign out of Turno?
+                </h2>
+                <p className="mt-0.5 text-xs text-white/60">
+                  You&apos;ll need to log back in to view your apartment hub.
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-6 flex items-center justify-end gap-2.5">
+              <button
+                type="button"
+                onClick={() => setConfirmSignOut(false)}
+                className="rounded-xl border border-white/10 px-4 py-2 text-xs font-semibold text-white/75 transition-colors hover:bg-white/5 hover:text-white"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setConfirmSignOut(false);
+                  handleLogout();
+                }}
+                className="rounded-xl bg-brand-pink px-4 py-2 text-xs font-semibold text-white transition-[background-color,transform] hover:bg-brand-pink/90 active:scale-[0.98]"
+              >
+                Sign Out
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
   );
 }
