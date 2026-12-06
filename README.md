@@ -43,20 +43,21 @@ Turno/
 │   └── src/
 │       ├── assets/         # Brand logo and mockup assets
 │       ├── components/
-│       │   ├── auth/       # AuthModal, LoginForm, RegisterForm, VerifyOtp, Validations
+│       │   ├── auth/       # AuthModal, LoginForm, RegisterForm, ForgotPasswordForm, VerifyOtp
+│       │   ├── dashboard/  # Navbar, PriorityBanner, ChoreList, RestockRadar, FridgeBoard, Modals
 │       │   ├── landing/    # Navbar, Hero, Features, HowItWorks, CTA, Footer
 │       │   └── ui/         # Reusable primitives (Button, Avatar, StickyNote, ScrollToTop)
 │       ├── context/        # AuthContext (session & modal state)
-│       ├── pages/          # LandingPage (Onboarding & Dashboard in progress)
+│       ├── pages/          # LandingPage, OnboardingPage, DashboardPage
 │       ├── services/       # Central API client (api.js)
 │       └── utils/          # Tailwind class merger (cn.js)
 └── server/                 # Express + MongoDB backend
     ├── config/             # MongoDB connection (db.js)
     ├── controllers/        # Auth, Apartment, Chore, Supply, Note controllers
-    ├── middleware/         # Error & 404 handlers
+    ├── middleware/         # JWT protect, NoSQL sanitize, Error & 404 handlers
     ├── models/             # Mongoose schemas (User, Apartment, Chore, Supply, Note)
     ├── routes/             # REST API route definitions
-    ├── utils/              # Email sender utility (Resend + dev fallback)
+    ├── utils/              # Email sender utility (Nodemailer + dev fallback)
     └── server.js           # Express app entry point
 ```
 
@@ -170,9 +171,9 @@ npm run dev
 ## Roadmap
 
 - [x] REST API & MongoDB schemas (Auth, Apartments, Chores, Supplies, Notes)
-- [x] Email OTP verification with Resend + local dev console fallback
+- [x] Email OTP verification & password reset with Nodemailer + local dev console fallback
 - [x] Responsive landing page with interactive chore & restock previews
-- [x] Modular authentication modal (Sign In, Sign Up, live validation, OTP verification)
-- [ ] Apartment onboarding flow (Create or join via invite code)
-- [ ] Live apartment dashboard (Chores rotation, Restock Radar, Digital Fridge Door)
+- [x] Modular authentication modal (Sign In, Sign Up, Forgot Password, live validation, OTP verification)
+- [x] Apartment onboarding flow (Create or join via invite code, owner member management, leave apartment)
+- [x] Live apartment dashboard (Chores rotation, Restock Radar, Digital Fridge Board, Profile Settings)
 - [ ] Production deployment (Vercel + cloud backend)
