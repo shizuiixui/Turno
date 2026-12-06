@@ -53,9 +53,12 @@ export function HowItWorksSection() {
                     >
                       <path
                         d="M3 13C45 4 85 15 125 7C165 -1 205 14 247 6"
+                        pathLength="1"
+                        strokeDasharray="1"
                         stroke="currentColor"
                         strokeWidth="3.5"
                         strokeLinecap="round"
+                        className="transition-[stroke-dashoffset] duration-1000 delay-300 ease-out [stroke-dashoffset:1] group-data-[visible=true]:[stroke-dashoffset:0] motion-reduce:[stroke-dashoffset:0]"
                       />
                     </svg>
                   </span>

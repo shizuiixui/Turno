@@ -30,9 +30,10 @@ export function Reveal({ children, delay = 0, className = '' }) {
   return (
     <div
       ref={ref}
+      data-visible={isVisible}
       style={{ transitionDelay: `${delay}ms` }}
       className={cn(
-        'transition-[opacity,transform] duration-700 ease-out will-change-transform',
+        'group transition-[opacity,transform] duration-700 ease-out will-change-transform',
         isVisible ? 'translate-y-0 opacity-100' : 'translate-y-6 opacity-0',
         className
       )}
