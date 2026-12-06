@@ -9,16 +9,17 @@ const FREQUENCY_OPTIONS = [
   { value: 'biweekly', label: 'Biweekly' },
 ];
 
-function getTodayInputValue() {
-  const now = new Date();
-  const year = now.getFullYear();
-  const month = String(now.getMonth() + 1).padStart(2, '0');
-  const day = String(now.getDate()).padStart(2, '0');
+function toDateInputValue(dateStr) {
+  const d = dateStr ? new Date(dateStr) : new Date();
+  const year = d.getFullYear();
+  const month = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
   return `${year}-${month}-${day}`;
 }
 
-export function NewTaskModal({ onClose, members = [], onCreate }) {
+export function NewTaskModal({ onClose, members = [], onCreate, initialChore = null, onUpdate }) {
   const { user } = useAuth();
+  const isEditing = Boolean(initialChore);
 
   const memberNames = members.length > 0
     ? members.map((m) => m.name).filter(Boolean)
@@ -26,12 +27,14 @@ export function NewTaskModal({ onClose, members = [], onCreate }) {
       ? [user.name]
       : [];
 
-  const [title, setTitle] = useState('');
-  const [frequency, setFrequency] = useState('weekly');
-  const [dueDate, setDueDate] = useState(getTodayInputValue);
-  const [rotationOrder, setRotationOrder] = useState(() => memberNames);
+  const [title, setTitle] = useState(() => initialChore?.title || '');
+  const [frequency, setFrequency] = useState(() => initialChore?.frequency || 'weekly');
+  const [dueDate, setDueDate] = useState(() => toDateInputValue(initialChore?.dueDate));
+  const [rotationOrder, setRotationOrder] = useState(() =>
+    initialChore?.rotationOrder?.length ? initialChore.rotationOrder : memberNames
+  );
   const [currentAssignee, setCurrentAssignee] = useState(
-    () => memberNames[0] || user?.name || ''
+    () => initialChore?.currentAssignee || memberNames[0] || user?.name || ''
   );
   const [error, setError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -76,17 +79,23 @@ export function NewTaskModal({ onClose, members = [], onCreate }) {
       const finalRotation = rotationOrder.length > 0 ? rotationOrder : memberNames;
       const finalAssignee = currentAssignee || finalRotation[0] || user?.name || 'Unassigned';
 
-      await onCreate({
+      const payload = {
         title: title.trim(),
         frequency,
         dueDate: dueDate ? new Date(`${dueDate}T12:00:00`).toISOString() : new Date().toISOString(),
         rotationOrder: finalRotation,
         currentAssignee: finalAssignee,
-      });
+      };
+
+      if (isEditing) {
+        await onUpdate(initialChore._id, payload);
+      } else {
+        await onCreate(payload);
+      }
 
       onClose();
     } catch (err) {
-      setError(err.message || 'Failed to create task. Please try again.');
+      setError(err.message || (isEditing ? 'Failed to update task.' : 'Failed to create task. Please try again.'));
     } finally {
       setIsSubmitting(false);
     }
@@ -119,7 +128,9 @@ export function NewTaskModal({ onClose, members = [], onCreate }) {
           <X className="h-5 w-5" aria-hidden="true" />
         </button>
 
-        <h2 id="new-task-title" className="text-xl font-bold text-white">New Recurring Task</h2>
+        <h2 id="new-task-title" className="text-xl font-bold text-white">
+          {isEditing ? 'Edit Recurring Task' : 'New Recurring Task'}
+        </h2>
         <p className="mt-1 text-xs text-white/55">
           Add a chore and Turno will auto-rotate turns when it&apos;s marked done.
         </p>
@@ -267,13 +278,15 @@ export function NewTaskModal({ onClose, members = [], onCreate }) {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="inline-flex items-center gap-2 rounded-xl bg-brand-pink px-5 py-2.5 text-xs font-semibold text-white transition-all hover:bg-brand-pink/90 active:scale-[0.98] disabled:opacity-60"
+              className="inline-flex items-center gap-2 rounded-xl bg-brand-pink px-5 py-2.5 text-xs font-semibold text-white transition-[background-color,transform] hover:bg-brand-pink/90 active:scale-[0.98] disabled:opacity-60"
             >
               {isSubmitting ? (
                 <>
-                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                  Creating...
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                  {isEditing ? 'Saving…' : 'Creating…'}
                 </>
+              ) : isEditing ? (
+                'Save Changes'
               ) : (
                 'Create Task'
               )}

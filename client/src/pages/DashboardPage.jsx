@@ -47,6 +47,7 @@ export function DashboardPage() {
   const [reloadKey, setReloadKey] = useState(0);
   const [activeTab, setActiveTab] = useState('chores');
   const [isNewTaskOpen, setIsNewTaskOpen] = useState(false);
+  const [editingChore, setEditingChore] = useState(null);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [completingId, setCompletingId] = useState(null);
   const [toast, setToast] = useState(null);
@@ -146,6 +147,15 @@ export function DashboardPage() {
     const created = res.data;
     setChores((prev) => sortByDueDate([...prev, created]));
     showToast(`Added "${created.title}" to the rotation.`);
+  };
+
+  const handleUpdateChore = async (choreId, payload) => {
+    const res = await choreAPI.update(choreId, payload);
+    const updated = res.data;
+    setChores((prev) =>
+      sortByDueDate(prev.map((c) => (c._id === choreId ? updated : c)))
+    );
+    showToast(`Updated "${updated.title}".`);
   };
 
   const handleCompleteChore = async (choreId) => {
@@ -355,6 +365,7 @@ export function DashboardPage() {
                   chores={chores}
                   members={members}
                   onComplete={handleCompleteChore}
+                  onEdit={setEditingChore}
                   onDelete={handleDeleteChore}
                   completingId={completingId}
                 />
@@ -379,12 +390,18 @@ export function DashboardPage() {
         )}
       </main>
 
-      {/* New Task Modal */}
-      {isNewTaskOpen && (
+      {/* New / Edit Task Modal */}
+      {(isNewTaskOpen || editingChore) && (
         <NewTaskModal
-          onClose={() => setIsNewTaskOpen(false)}
+          key={editingChore?._id || 'new'}
+          initialChore={editingChore}
+          onClose={() => {
+            setIsNewTaskOpen(false);
+            setEditingChore(null);
+          }}
           members={members}
           onCreate={handleCreateChore}
+          onUpdate={handleUpdateChore}
         />
       )}
 

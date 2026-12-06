@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Check, Loader2, Trash2 } from 'lucide-react';
+import { Check, Loader2, Trash2, Pencil } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 
 const FREQUENCY_LABELS = {
@@ -24,7 +24,7 @@ function formatDueDate(dateStr) {
   return due.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 }
 
-export function ChoresList({ chores = [], members = [], onComplete, onDelete, completingId }) {
+export function ChoresList({ chores = [], members = [], onComplete, onEdit, onDelete, completingId }) {
   const { user } = useAuth();
   const [filter, setFilter] = useState('all');
   const [ confirmDeleteId, setConfirmDeleteId ] = useState(null);
@@ -165,7 +165,19 @@ export function ChoresList({ chores = [], members = [], onComplete, onDelete, co
                     <span className="sm:hidden">{assignee}</span>
                   </span>
 
-                                   {confirmDeleteId === chore._id ? (
+                  {confirmDeleteId !== chore._id && (
+                    <button
+                      type="button"
+                      onClick={() => onEdit?.(chore)}
+                      aria-label={`Edit ${chore.title}`}
+                      title="Edit chore"
+                      className="rounded-lg p-1.5 text-slate-400 transition-[background-color,color] hover:bg-slate-100 hover:text-navy-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy-900"
+                    >
+                      <Pencil className="h-4 w-4" aria-hidden="true" />
+                    </button>
+                  )}
+
+                  {confirmDeleteId === chore._id ? (
                     <div className="flex items-center gap-1">
                       <span className="text-[11px] font-semibold text-red-600">Delete?</span>
                       <button
