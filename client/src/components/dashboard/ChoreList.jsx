@@ -27,21 +27,16 @@ function formatDueDate(dateStr) {
 export function ChoresList({ chores = [], members = [], onComplete, onDelete, completingId }) {
   const { user } = useAuth();
   const [filter, setFilter] = useState('all');
+  const [ confirmDeleteId, setConfirmDeleteId ] = useState(null);
 
   const myName = user?.name?.trim() || '';
-  const otherMember = members.find(
+    const otherMembers = members.filter(
     (m) => m.name?.toLowerCase() !== myName.toLowerCase()
   );
 
   const myChoresCount = chores.filter(
     (c) => c.currentAssignee?.toLowerCase() === myName.toLowerCase()
   ).length;
-
-  const otherChoresCount = otherMember
-    ? chores.filter(
-        (c) => c.currentAssignee?.toLowerCase() === otherMember.name.toLowerCase()
-      ).length
-    : 0;
 
   const filteredChores = chores.filter((chore) => {
     if (filter === 'all') return true;
@@ -81,19 +76,25 @@ export function ChoresList({ chores = [], members = [], onComplete, onDelete, co
             My Turns ({myChoresCount})
           </button>
 
-          {otherMember && (
-            <button
-              type="button"
-              onClick={() => setFilter(otherMember.name)}
-              className={`transition-colors ${
-                filter === otherMember.name
-                  ? 'font-semibold text-white'
-                  : 'text-white/50 hover:text-white/80'
-              }`}
-            >
-              {otherMember.name}&apos;s Turn ({otherChoresCount})
-            </button>
-          )}
+             {otherMembers.map((m) => {
+            const count = chores.filter(
+              (c) => c.currentAssignee?.toLowerCase() === m.name.toLowerCase()
+            ).length;
+            return (
+              <button
+                key={m._id || m.name}
+                type="button"
+                onClick={() => setFilter(m.name)}
+                className={`transition-colors ${
+                  filter === m.name
+                    ? 'font-semibold text-white'
+                    : 'text-white/50 hover:text-white/80'
+                }`}
+              >
+                {m.name}&apos;s Turn ({count})
+              </button>
+            );
+          })}
         </div>
       </div>
 
@@ -110,6 +111,8 @@ export function ChoresList({ chores = [], members = [], onComplete, onDelete, co
             const isMine = assignee.toLowerCase() === myName.toLowerCase();
             const avatarColor = member?.avatarColor || (isMine ? '#FF3366' : '#0284C7');
             const isCompleting = completingId === chore._id;
+            const dueText = formatDueDate(chore.dueDate);
+            const isOverdue = dueText === 'Overdue';
 
             return (
               <div
@@ -122,7 +125,7 @@ export function ChoresList({ chores = [], members = [], onComplete, onDelete, co
                     type="button"
                     disabled={isCompleting}
                     onClick={() => onComplete(chore._id)}
-                    aria-label={`Mark${chore.title} as done`}
+                     aria-label={`Mark ${chore.title} as done`}
                     title="Mark done & pass the baton"
                     className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 border-slate-300 bg-slate-50 text-slate-300 transition-[background-color,border-color,color,transform] hover:border-brand-green hover:bg-brand-green hover:text-white focus-visible:border-brand-green focus-visible:bg-brand-green focus-visible:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green/50 active:scale-95 disabled:opacity-60"
                   >
@@ -139,8 +142,8 @@ export function ChoresList({ chores = [], members = [], onComplete, onDelete, co
                     </h4>
                     <p className="mt-0.5 text-xs text-slate-500">
                       Frequency: {FREQUENCY_LABELS[chore.frequency] || 'Weekly'} • Due:{' '}
-                      <span className="font-medium text-navy-900/80">
-                        {formatDueDate(chore.dueDate)}
+                          <span className={isOverdue ? 'font-semibold text-red-600' : 'font-medium text-navy-900/80'}>
+                        {dueText}
                       </span>
                     </p>
                   </div>
@@ -162,15 +165,38 @@ export function ChoresList({ chores = [], members = [], onComplete, onDelete, co
                     <span className="sm:hidden">{assignee}</span>
                   </span>
 
-                  <button
-                    type="button"
-                    onClick={() => onDelete(chore._id)}
-                    aria-label={`Delete${chore.title}`}
-                    title="Delete chore"
-                    className="rounded-lg p-1.5 text-slate-400 transition-[background-color,color] hover:bg-red-50 hover:text-red-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400"
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </button>
+                                   {confirmDeleteId === chore._id ? (
+                    <div className="flex items-center gap-1">
+                      <span className="text-[11px] font-semibold text-red-600">Delete?</span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          onDelete(chore._id);
+                          setConfirmDeleteId(null);
+                        }}
+                        className="rounded-md bg-red-600 px-2 py-0.5 text-[11px] font-semibold text-white hover:bg-red-700"
+                      >
+                        Yes
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setConfirmDeleteId(null)}
+                        className="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600 hover:bg-slate-200"
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setConfirmDeleteId(chore._id)}
+                      aria-label={`Delete ${chore.title}`}
+                      title="Delete chore"
+                      className="rounded-lg p-1.5 text-slate-400 transition-[background-color,color] hover:bg-red-50 hover:text-red-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400"
+                    >
+                      <Trash2 className="h-4 w-4" aria-hidden="true" />
+                    </button>
+                  )}
                 </div>
               </div>
             );
