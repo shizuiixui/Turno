@@ -75,10 +75,10 @@ export function LoginForm() {
           </div>
         </div>
 
-                <div>
-          <label className="block text-xs font-medium text-white/70 mb-1.5">Password</label>
+                        <div>
+          <label className="mb-1.5 block text-xs font-medium text-white/70">Password</label>
           <div className="relative">
-            <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-white/40" />
+            <Lock className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-white/40" />
             <input
               type={showPassword ? 'text' : 'password'}
               required
@@ -90,10 +90,23 @@ export function LoginForm() {
             <button
               type="button"
               onClick={() => setShowPassword((prev) => !prev)}
-              className="absolute right-3.5 top-1/2 -translate-y-1/2 text-white/40 hover:text-white transition-colors"
+              className="absolute right-3.5 top-1/2 -translate-y-1/2 text-white/40 transition-colors hover:text-white"
               aria-label="Toggle password visibility"
             >
               {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+            </button>
+          </div>
+
+          <div className="mt-2 flex justify-end">
+            <button
+              type="button"
+              onClick={() => {
+                if (email.trim()) setAuthEmail(email.trim());
+                setAuthModalMode('forgot-password');
+              }}
+              className="text-xs font-medium text-brand-pink hover:underline"
+            >
+              Forgot password?
             </button>
           </div>
         </div>

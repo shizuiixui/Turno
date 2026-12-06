@@ -4,6 +4,7 @@ import { useAuth } from '../../context/AuthContext';
 import { LoginForm } from './LoginForm';
 import { RegisterForm } from './RegisterForm';
 import { VerifyOtpForm } from './VerifyOtp';
+import { ForgotPasswordForm } from "./ForgotPasswordForm";
 
 export function AuthModal() {
     const { isAuthModalOpen, closeAuthModal, authModalMode } = useAuth();
@@ -54,6 +55,7 @@ export function AuthModal() {
                 {authModalMode === 'login' && <LoginForm />}
                 {authModalMode === 'register' && <RegisterForm />}
                 {authModalMode === 'verify-otp' && <VerifyOtpForm />}
+                {authModalMode === 'forgot-password' && <ForgotPasswordForm />}
             </div>
         </div>
     );
