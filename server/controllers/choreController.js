@@ -117,7 +117,7 @@ export const deleteChore = async (req, res, next) => {
 export const completeChore = async (req, res, next) => {
   try {
     const { id } = req.params;
-    const { completedBy } = req.body;
+    const { completedBy } = req.body || {};
 
     const chore = await Chore.findOne({
       _id: id,
