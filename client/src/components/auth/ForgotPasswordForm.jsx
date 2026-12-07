@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Mail, KeyRound, Lock, ArrowRight, Loader2, CheckCircle2, Eye, EyeOff } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { authAPI } from '../../services/api';
@@ -16,6 +16,13 @@ export function ForgotPasswordForm() {
   const [error, setError] = useState('');
   const [infoMsg, setInfoMsg] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [resendCooldown, setResendCooldown] = useState(0);
+
+  useEffect(() => {
+    if (resendCooldown <= 0) return;
+    const timer = setInterval(() => setResendCooldown((prev) => prev - 1), 1000);
+    return () => clearInterval(timer);
+  }, [resendCooldown]);
 
   const handleRequestCode = async (e) => {
     e.preventDefault();
@@ -24,9 +31,25 @@ export function ForgotPasswordForm() {
     try {
       const res = await authAPI.forgotPassword({ email: email.trim() });
       setInfoMsg(res.message || 'Check your email for a 6-digit reset code.');
+      setResendCooldown(60);
       setStep('reset');
     } catch (err) {
       setError(err.message || 'Could not send reset code.');
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleResendCode = async () => {
+    if (resendCooldown > 0 || isSubmitting) return;
+    setError('');
+    setIsSubmitting(true);
+    try {
+      await authAPI.forgotPassword({ email: email.trim() });
+      setInfoMsg('A new 6-digit reset code has been sent to your email.');
+      setResendCooldown(60);
+    } catch (err) {
+      setError(err.message || 'Could not resend reset code.');
     } finally {
       setIsSubmitting(false);
     }
@@ -222,6 +245,27 @@ export function ForgotPasswordForm() {
               </>
             )}
           </Button>
+          <div className="flex items-center justify-between pt-1 text-xs text-white/50">
+            <button
+              type="button"
+              onClick={() => {
+                setStep('request');
+                setError('');
+              }}
+              className="transition-colors hover:text-white"
+            >
+              ← Change email
+            </button>
+
+            <button
+              type="button"
+              disabled={resendCooldown > 0 || isSubmitting}
+              onClick={handleResendCode}
+              className="font-medium text-brand-pink hover:underline disabled:no-underline disabled:opacity-40"
+            >
+              {resendCooldown > 0 ? `Resend in ${resendCooldown}s` : 'Resend Code'}
+            </button>
+          </div>
         </form>
       )}
 
