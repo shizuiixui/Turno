@@ -2,16 +2,19 @@
 
 **Apartment living, without the chore drama.**
 
+**Live Demo:** [https://turno-hub.vercel.app](https://turno-hub.vercel.app/)
+
 Turno is a full-stack shared living and chore rotation hub built with the MERN stack. It keeps roommates, students, and couples in sync with auto-rotating chores, a shared supplies restock radar, and a digital fridge notice board.
 
 ---
 
 ## Features
 
-- **Auto-Rotating Chores (Baton-Pass Algorithm):** Mark a chore done and Turno automatically rotates responsibility to the next roommate in line.
-- **Restock Radar:** Track shared household essentials and log restocks with a single tap so nobody runs out of dish soap or paper towels.
-- **Digital Fridge Door:** Pin shared reminders, bills, and apartment updates in one central notice board.
-- **Code-Based Household Onboarding:** Create an apartment or join an existing one with a unique invite code.
+- **Auto-Rotating Chores (Baton-Pass Algorithm):** Mark a chore done and Turno automatically rotates responsibility to the next roommate, recalculates the next due date, and logs completion history.
+- **Restock Radar:** Track shared household essentials with categories, status filters, and one-tap status cycling (*In Stock → Running Low → Need to Buy*).
+- **Digital Fridge Door:** Pin color-coded shared reminders, bills, and apartment updates in one central notice board.
+- **Code-Based Household Onboarding & Management:** Create an apartment or join via invite code (`TURNO-XXXX`), with owner member management and leave-apartment ownership transfer.
+- **Profile Customization & Security:** Customize display name, password, and avatar colors (automatically synced to chore turn pills), backed by email OTP verification, password reset, JWT auth, NoSQL sanitization, and rate limiting.
 
 ---
 
@@ -25,11 +28,13 @@ Turno is a full-stack shared living and chore rotation hub built with the MERN s
 
 ### Backend (`server/`)
 - **Node.js** + **Express 5** (ES Modules)
-- **MongoDB** + **Mongoose**
-- **JWT** (`jsonwebtoken`) & **bcryptjs**
+- **MongoDB Atlas** + **Mongoose**
+- **JWT** (`jsonwebtoken`), **bcryptjs**, **Nodemailer**, **Helmet**, & **express-rate-limit**
 
-### API Testing (`bruno/`)
-- **Bruno** API collection for auth and endpoint testing
+### Deployment & Testing
+- **Frontend:** Vercel (`client/`)
+- **Backend:** Render (`server/`)
+- **API Testing (`bruno/`):** Bruno collection for auth and endpoint testing
 
 ---
 
@@ -132,6 +137,10 @@ npm run dev
 | `POST` | `/api/auth/verify-otp` | Verify email with 6-digit OTP and issue JWT |
 | `POST` | `/api/auth/resend-otp` | Generate and send a new 6-digit OTP |
 | `POST` | `/api/auth/login` | Authenticate verified user and issue JWT |
+| `POST` | `/api/auth/forgot-password` | Send a 6-digit password reset code |
+| `POST` | `/api/auth/reset-password` | Verify reset code and set a new password |
+| `PUT` | `/api/auth/profile` | Update display name & avatar color (JWT required) |
+| `PUT` | `/api/auth/password` | Change password (JWT required) |
 
 ### Apartments (`/api/apartments`)
 | Method | Endpoint | Description |
@@ -139,6 +148,8 @@ npm run dev
 | `POST` | `/api/apartments` | Create a new apartment |
 | `POST` | `/api/apartments/join` | Join an apartment using an invite code |
 | `GET` | `/api/apartments/:id` | Get apartment details and members |
+| `DELETE` | `/api/apartments/:id/members/:memberId` | Remove a roommate (owner only) |
+| `POST` | `/api/apartments/:id/leave` | Leave an apartment (auto-transfers ownership if owner) |
 
 ### Chores (`/api/chores`)
 | Method | Endpoint | Description |
@@ -167,13 +178,3 @@ npm run dev
 | `DELETE` | `/api/notes/:id` | Delete a note |
 
 ---
-
-## Roadmap
-
-- [x] REST API & MongoDB schemas (Auth, Apartments, Chores, Supplies, Notes)
-- [x] Email OTP verification & password reset with Nodemailer + local dev console fallback
-- [x] Responsive landing page with interactive chore & restock previews
-- [x] Modular authentication modal (Sign In, Sign Up, Forgot Password, live validation, OTP verification)
-- [x] Apartment onboarding flow (Create or join via invite code, owner member management, leave apartment)
-- [x] Live apartment dashboard (Chores rotation, Restock Radar, Digital Fridge Board, Profile Settings)
-- [ ] Production deployment (Vercel + cloud backend)
