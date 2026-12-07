@@ -64,7 +64,14 @@ export const register = async (req, res, next) => {
       attempts: 0
     });
 
-    await sendOTPEmail(normalizedEmail, otp, name);
+    const emailSent = await sendOTPEmail(normalizedEmail, otp, name);
+    if (!emailSent) {
+      otpStore.delete(normalizedEmail);
+      return res.status(502).json({
+        success: false,
+        message: 'Could not send verification email. Please try again shortly.',
+      });
+    }
 
     res.status(201).json({
       success: true,
@@ -153,7 +160,14 @@ export const resendOTP = async (req, res, next) => {
       attempts: 0,
     });
 
-    await sendOTPEmail(user.email, otp, user.name);
+    const emailSent = await sendOTPEmail(user.email, otp, user.name);
+    if (!emailSent) {
+      otpStore.delete(normalizedEmail);
+      return res.status(502).json({
+        success: false,
+        message: 'Could not send verification email. Please try again shortly.',
+      });
+    }
 
     res.status(200).json({
       success: true,
@@ -336,7 +350,14 @@ export const forgotPassword = async (req, res, next) => {
         attempts: 0,
       });
 
-      await sendOTPEmail(user.email, otp, user.name);
+      const emailSent = await sendOTPEmail(user.email, otp, user.name);
+      if (!emailSent) {
+        resetOtpStore.delete(normalizedEmail);
+        return res.status(502).json({
+          success: false,
+          message: 'Could not send password reset email. Please try again shortly.',
+        });
+      }
     }
 
     res.status(200).json({
